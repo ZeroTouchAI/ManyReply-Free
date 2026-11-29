@@ -1285,26 +1285,6 @@ def dm_fields(url):
                            "notFollowingMessage": f"This link is for followers only 🙌\n\n{ask}"}}
 
 
-def post_label(repo):
-    """What a post is called in the follow request: owner/repo for a GitHub repo, the website's name otherwise."""
-    repo = str(repo or "").strip()
-    if "github.com/" in repo:
-        return repo.split("github.com/")[-1].strip("/")[:60]
-    return urllib.parse.urlsplit(repo).netloc.removeprefix("www.")[:60]
-
-
-def with_post(fields, repo):
-    """Name the post in both follow requests, so the thread in your Instagram inbox shows which post someone came from.
-    A kept-apart step (not inside dm_fields) so the wording that is the same for every post stays in one place."""
-    label, gate = post_label(repo), fields.get("followGate")
-    if not label or not gate:
-        return fields
-    gate = {**gate,
-            "message": gate["message"].replace("This link is for followers only.", f"The link to {label} is for followers only.", 1),
-            "notFollowingMessage": gate["notFollowingMessage"].replace("This link is for followers only", f"The link to {label} is for followers only", 1)}
-    return {**fields, "followGate": gate}
-
-
 def apply_dm_wording(soft=False):
     """Re-apply the current DM wording and buttons to every automation on Zernio. With soft=True an automation Zernio
     refuses (a deleted one, say) is reported and skipped, so the rest still go through. Returns (updated, failed)."""
@@ -1322,7 +1302,7 @@ def apply_dm_wording(soft=False):
             print(f"  could not update {automation_id}: {str(err)[:160]}")
 
     for p in posts:
-        fields = with_post(dm_fields(p.get("link", p["repo"])), p["repo"])
+        fields = dm_fields(p.get("link", p["repo"]))
         patch(p["automation_id"], {**fields, "alsoMatchInDms": True})
         for extra in ("story", "reel"):
             if p.get(extra, {}).get("automation_id"):
@@ -1337,7 +1317,7 @@ def refresh_dms():
 
 
 def gate_version():
-    gate = with_post(dm_fields("https://example.com"), "https://github.com/owner/repo")["followGate"]
+    gate = dm_fields("https://example.com")["followGate"]
     return hashlib.sha1(json.dumps(gate, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -1557,7 +1537,7 @@ def create_automation(keyword, url, name, post_id=None, story=False, dms=True):
         # On its own post the word may sit inside a sentence, typos forgiven. A word that answers on EVERY post
         # (older posts) must be the whole comment, or everyday words like FREE or VIDEO would fire constantly.
         **({"matchMode": "word", "typoTolerance": True} if post_id or story else {"matchMode": "exact"}),
-        **with_post(dm_fields(url), url),
+        **dm_fields(url),
         "audience": {"followerStatus": "follower", "whenUnknown": "verify"},
     }
     if story:  # answers the word as a reply to any Story of the account (the word itself is unique to one post)
@@ -2463,7 +2443,7 @@ details.more>summary{margin-bottom:8px}
 .posts{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .post{margin:0;border-bottom:1px solid var(--line)}
 .post:last-child{border-bottom:0}
-.post summary,.planned-row{display:grid;grid-template-columns:96px minmax(0,1.4fr) 96px minmax(0,.9fr) 64px 108px 84px 56px;gap:12px;align-items:center;padding:11px 14px;font-size:13px}
+.post summary,.planned-row{display:grid;grid-template-columns:96px minmax(0,1.4fr) auto minmax(0,.9fr) auto auto 42px 56px;gap:12px;align-items:center;padding:11px 14px;font-size:13px}
 .post summary:hover{background:var(--raise)}
 .planned-row{grid-template-columns:150px minmax(0,1fr) auto;background:var(--accent-soft);border-bottom:1px solid var(--line)}
 .planned-row b{font-weight:800;color:var(--accent-strong);font-size:12px;display:block}
@@ -2542,9 +2522,7 @@ tr:has(+tr.res-row) td{border-bottom:0;padding-bottom:4px}tr.res-row td{padding-
 .rch.hi{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.rch.lo{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .res span.lead{background:none;border-color:transparent;padding-left:0;font-weight:600;color:var(--text)}.res span.z{opacity:.45}.res span.win{border-color:var(--good)}.res span.win b{color:var(--good)}
 td.zero{color:var(--muted);opacity:.6}td.best{color:var(--good);font-weight:800}
-.post-head{display:grid;grid-template-columns:96px minmax(0,1.4fr) 96px minmax(0,.9fr) 64px 108px 84px 56px;gap:12px;padding:0 14px 8px;font:700 11.5px/1.2 var(--body);color:var(--muted)}
-.post summary .word,.post summary .rch,.post summary .clk,.post summary .pill{justify-self:start}.post summary .word{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:900px){.post .rch{display:none}.post-head{display:none}}
+@media (max-width:900px){.post .rch{display:none}}
 .tiles b>span{font:inherit;color:inherit}.tiles b i{font-size:12px;vertical-align:middle}
 .style{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .st-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.st-head b{font-size:16px}
@@ -3228,8 +3206,6 @@ def dashboard():
 
     table = lambda head: (lambda rows: f'<div class="scroll"><table><tr>{head}</tr>{rows}</table></div>')
     plan_html = five(plan_rows, "<tr>", table("<th>When</th><th>What</th><th>Status</th>"), "Nothing booked yet.")
-    post_head = ("<div class='post-head' aria-hidden='true'>" + "".join(f"<span>{t}</span>" for t in (
-        "Date", "Repo", "Word", "Topic", "Status", "Reach", "Link clicks", "")) + "</div>") if post_lines else ""
     posts_html = five(post_lines, "<details class='post'>|<div class='post planned-row'>",
                       lambda r: f'<div class="posts">{r}</div>', "Nothing posted yet.")
     queue_table = lambda rows: (f'<div class="scroll"><table class="queue"><tr><th>Repo</th><th>Sent by</th>'
@@ -3326,7 +3302,7 @@ def dashboard():
 <section class="card" id="top-posts" style="grid-area:top">{head("star", "Top posts", "Your 10 best posts of the last 60 days by reach. The x column is reach against your usual post: copy what the top ones have in common.")}
 {five(top_rows, "<tr>", lambda r: table('<th>Date</th><th>Type</th><th>Post</th><th class="n">Reach</th><th class="n">x usual</th><th class="n">Saves</th><th class="n">Sends</th><th class="n">Follows</th>')(r).replace("<table>", "<table class='rank'>", 1), "Shows up once posts have numbers.")}</section>
 <section class="card" id="posts" style="grid-area:posts">{head("file", "Posted", "What went out, newest first. Click a line for its details; a red number means people clicked the link.")}
-{post_head}{posts_html}</section>
+{posts_html}</section>
 <section class="card" id="topics-card" style="grid-area:topics">{head("search", "Search topics", "What it searches GitHub for. The higher a topic sits, the more its repos are favoured.")}
 <ul class="topics" id="topics">{topics}</ul>
 <form id="add-topic" hidden><h3>Add a topic</h3>

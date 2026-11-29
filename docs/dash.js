@@ -11,13 +11,12 @@
     play: 'M7 4v16l13-8z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',
     mail: 'M3 6h18v12H3zM3 7l9 7 9-7', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', plus: 'M12 5v14M5 12h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
   };
-  var LOGO = '<svg viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="zl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0119A"/><stop offset="1" stop-color="#8E0F9E"/></linearGradient><linearGradient id="zr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A00"/><stop offset="1" stop-color="#E5262A"/></linearGradient></defs><circle cx="19" cy="20" r="13" fill="none" stroke="url(#zl)" stroke-width="8"/><circle cx="45" cy="20" r="13" fill="none" stroke="url(#zr)" stroke-width="8"/><circle cx="19" cy="20" r="3.6" fill="#E0119A"/><circle cx="45" cy="20" r="3.6" fill="#FF4A1C"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect x="19" y="1" width="10" height="6" rx="3" fill="url(#lg)"/><rect x="18" y="38" width="12" height="8" rx="2.5" fill="url(#lg)"/><rect x="2" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="41" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="7" y="7" width="34" height="32" rx="11" fill="#0B1229" stroke="url(#lg)" stroke-width="4"/><rect x="17" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><rect x="27" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><path d="M18 29c3.5 2.6 8.5 2.6 12 0" stroke="#7DD3FC" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
   var IG = '<svg class="i ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>';
   function svgNode(s) { var t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; }
   function ico(name) { return svgNode('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'); }
 
-  var FOOT = document.querySelector('footer.site-foot');
-  var NAV = [['top', 'home', 'Dashboard'], ['words', 'chat', 'Comment Words'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['posts', 'file', 'Posted'], ['perf', 'bars', 'Performance by Type'], ['goal', 'star', 'Goal'], ['when', 'clock', 'Best Time to Post'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['captions', 'file', 'Caption Length'], ['rhythm', 'trend', 'Posting Rhythm'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used']];
+  var NAV = [['top', 'home', 'Dashboard'], ['words', 'chat', 'Comment Words'], ['schedule', 'clock', 'Schedule'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['posts', 'file', 'Posted'], ['perf', 'bars', 'Performance by Type'], ['growth', 'trend', 'Growth'], ['goal', 'star', 'Goal'], ['top-posts', 'star', 'Top Posts'], ['when', 'clock', 'Best Time to Post'], ['worst', 'eye', 'Posts to Learn From'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['captions', 'file', 'Caption Length'], ['rhythm', 'trend', 'Posting Rhythm'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used']];
 
   // ------------------------------------------------------------------ the frame: sidebar (brand, sections, your account) + main
   // ------------------------------------------------------------------ Help: what every part does, in plain words
@@ -26,20 +25,21 @@
       ['The top strip', 'Shows your @account, followers and reach, and when the numbers were last updated. The theme button switches between Auto, Light and Dark.'],
       ['The left menu', 'Jump to any section. Your account and the Disconnect button are at the bottom. If you have more than one Instagram account, switch between them there.'],
       ['New word', 'Sets up a comment-to-DM automation: choose a post (or any post), the word people comment, the DM they get and the link inside it. You can also ask people to follow you first.']]],
-    ['Set up and analytics', [
+    ['Set up, schedule and analytics', [
       ['Comment words', 'Every word you have set up, with how many comments it got, DMs it sent and link clicks. Pause, edit or delete a word here. A post can have one live word.'],
+      ['Schedule', 'Your upcoming Instagram posts that are scheduled in Zernio, soonest first, with the day and time each one goes out. This list is read only: schedule or change posts in Zernio, then press Update now.'],
       ['Analytics', 'The headline numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. The 1 year view has nothing to compare with.']]],
     ['Messages', [
       ['Inbox', 'Read and answer your Instagram DMs. Open a conversation to see it, write a reply and press Send. If the person last wrote over 24 hours ago, Instagram only allows a reply sent as a “human agent” message, and the dashboard sends it that way (up to 7 days).'],
       ['Tags and notes', 'In a conversation you can tag the person (for example hot-lead) and keep a private note. Use the tag buttons above the list to filter your inbox.'],
       ['Saved replies', 'Write messages you send often once, then insert them into a reply from the drop-down in the inbox.']]],
     ['Your posts and goal', [
-      ['Growth', 'Followers over time. Click a day to see the posts around it, or pick two dates to see what you posted and how many followers you gained between them. Follower history goes back 89 days.'],
+      ['Posted', 'All your posts, newest first. Each one has a row of reactions: reached (people who saw it), views, likes, comments, saves, sends (shared by DM), follows (new followers from the post), word comments (comments that used your word) and link clicks (taps on the link in your DM). Open a post for the full detail.'],
       ['Performance by type', 'Photos, carousels and reels side by side, so you can see which format works best for you.'],
-      ['Posted', 'All your posts, newest first. Each one has a row of reactions: reached (people who saw it), views, likes, comments, saves, sends (shared by DM), follows (new followers from the post), word comments (comments that used your word) and link clicks (taps on the link in your DM). Each line reads: date, post, word, type, status, reach and followers gained from that post. Open a post for the full detail.'],
+      ['Growth', 'Followers over time. Click a day to see the posts around it, or pick two dates to see what you posted and how many followers you gained between them. Follower history goes back 89 days.'],
       ['Goal', 'Set a follower target (how many followers you want) and the date to reach it. The bar shows how far along you are, how many new followers a week you need, and how many you have been gaining.'],
-      ['Best time to post', 'A grid of weekdays and times of day. Green is your best average reach, red is your lowest. The number in each square is the average reach, and an empty square means no posts then.'],
       ['Top posts', 'Your best posts of the last 60 days, ranked by reach, with saves, sends and follows next to each. “x usual” compares its reach with your normal post (2x means twice as many people).'],
+      ['Best time to post', 'A grid of weekdays and times of day. Green is your best average reach, red is your lowest. The number in each square is the average reach, and an empty square means no posts then.'],
       ['Posts to learn from', 'Your five lowest-reach posts of the last 60 days, and how they compare with your usual post. Look for what they have in common and do less of it.'],
       ['Hashtags', 'Hashtags you have used on at least two posts, ranked by average reach. “x usual” is how that compares with your normal post.'],
       ['What’s working', 'Your posts grouped by type, weekday, posting time and comment word, best first, with average reach, word comments and follows for each group.']]],
@@ -86,9 +86,7 @@
       el('div', { class: 'promo' },
         el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, '@' + acct.username), el('span', null, 'Connected on Instagram'))),
         picker, el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect')));
-    // The "More from the makers" footer lives inside the main column, so the left menu runs the full height of the page.
-    var foot = FOOT && FOOT.cloneNode(true);
-    return el('div', { class: 'app' }, side, el('div', { class: 'main', id: 'top' }, content, foot), help);
+    return el('div', { class: 'app' }, side, el('div', { class: 'main', id: 'top' }, content), help);
   }
 
   // ------------------------------------------------------------------ the dashboard
@@ -101,18 +99,6 @@
     var ldate = function (t) { var x = new Date(t); return x.getFullYear() + '-' + two(x.getMonth() + 1) + '-' + two(x.getDate()); };
     var nice = function (day) { return new Date(day + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
     var tname = A.TYPE_NAME;
-    // ---- colour coding: green = doing well, amber = in the middle, red = needs work
-    // rel() ranks a value against the others in the same column (best third green, worst third red); xc() compares a post with your usual post.
-    function rel(v, arr) {
-      var xs = arr.filter(function (n) { return Number.isFinite(n); });
-      if (!Number.isFinite(v) || xs.length < 2) return '';
-      var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
-      if (hi === lo) return '';
-      var t = (v - lo) / (hi - lo);
-      return t >= 2 / 3 ? 'good' : t <= 1 / 3 ? 'bad' : 'mid';
-    }
-    var xc = function (x) { return !Number.isFinite(x) ? '' : x >= 1.25 ? 'good' : x < 0.75 ? 'bad' : 'mid'; };
-    var cv = function (text, c) { return c ? el('span', { class: 'cv ' + c }, text) : text; };
     var posts = function () { return (d.data && d.data.posts) || []; };
     var now = function () { return (d.data && d.data.at) || Date.now(); };
     var table = function (cls, head, rows) {
@@ -182,15 +168,9 @@
         hasWord ? el('span', { class: 'word' }, w.words[0]) : el('span'), el('span', { class: 't' }, tname[p.type]),
         hasWord ? el('span', { class: 'pill ' + (live ? 'live' : 'paused') }, live ? 'live' : 'paused') : el('span'),
         el('span', { class: 'rch ' + cls, title: 'Reach; the usual post reaches ' + Math.round(usual) }, f0(p.reach) + ' reach'),
-        el('span', { class: 'clk' + (p.follows ? ' hot' : ''), title: 'New followers from this post' }, f0(p.follows)),
+        el('span', { class: 'clk' + (s.clicks ? ' hot' : '') }, String(hasWord ? s.clicks : 0)),
         el('span', { class: 'ig' }, u ? el('a', { href: u, target: '_blank', rel: 'noopener', onclick: function (e) { e.stopPropagation(); } }, 'Instagram') : null),
         chips(p, w)), el('dl', null, kids));
-    }
-    // Column names for the Posted lines (the lines are fixed-width columns, so these sit right above them).
-    function postHead() {
-      return el('div', { class: 'posthead', 'aria-hidden': 'true' }, ['Date', 'Post', 'Word', 'Type', 'Status', 'Reach', 'Followers', ''].map(function (t) {
-        return el('span', { title: t === 'Followers' ? 'New followers from this post' : null }, t);
-      }));
     }
     function postedCard() {
       var body;
@@ -199,9 +179,9 @@
       else if (!posts().length) body = el('div', { class: 'empty' }, 'No posts to show yet. Zernio lists the Instagram posts it can read analytics for. If you post outside Zernio, turn on its external-post sync, then press Update now.');
       else {
         var bp = A.wordsByPost(d.autos || []), list = posts(), usual = list.reduce(function (a, p) { return a + p.reach; }, 0) / list.length;
-        body = el('div', null, postHead(), more(list, function (rows) { return el('div', { class: 'posts' }, rows.map(function (p) { return postLine(p, bp, usual); })); }, 10));
+        body = more(list, function (rows) { return el('div', { class: 'posts' }, rows.map(function (p) { return postLine(p, bp, usual); })); }, 10);
       }
-      return card('posts', 'file', 'Posted', 'What went out, newest first. Each line shows how people reacted; click it for the details. The last number is the new followers that post brought in (green when above zero). Link clicks are in the numbers under each line.', null, body);
+      return card('posts', 'file', 'Posted', 'What went out, newest first. Each line shows how people reacted; click it for the details. A red number means people clicked the link.', null, body);
     }
 
     // ---- Analytics: the tiles, each period against the one before
@@ -238,15 +218,10 @@
       var body;
       if (d.loading && !d.data) body = el('div', { class: 'skeleton' });
       else if (d.data.postsError) body = notice(d.data.postsError, 'performance');
-      else {
-        var pr = A.perfByType(posts(), now()).filter(function (r) { return r.posts || r.type !== 'other'; }), act = pr.filter(function (r) { return r.posts; });
-        body = table('rank', [['Type'], ['Posts', 1], ['Avg reach', 1], ['Avg views', 1], ['Saves', 1], ['Shares', 1], ['Follows', 1]], pr.map(function (r) {
-          var cols = [['avgReach', f1], ['avgViews', f1], ['saves', f0], ['shares', f0], ['follows', f0]];
-          return el('tr', null, el('td', null, r.label), el('td', { class: 'n' }, f0(r.posts)), cols.map(function (c) {
-            var k = c[0]; return el('td', { class: 'n' }, r.posts ? cv(c[1](r[k]), rel(r[k], act.map(function (y) { return y[k]; }))) : '–');
-          }));
+      else body = table('rank', [['Type'], ['Posts', 1], ['Avg reach', 1], ['Avg views', 1], ['Saves', 1], ['Shares', 1], ['Follows', 1]],
+        A.perfByType(posts(), now()).filter(function (r) { return r.posts || r.type !== 'other'; }).map(function (r) {
+          return el('tr', null, el('td', null, r.label), [r.posts, r.posts ? f1(r.avgReach) : '–', r.posts ? f1(r.avgViews) : '–', r.saves, r.shares, r.follows].map(function (v) { return el('td', { class: 'n' }, typeof v === 'number' ? f0(v) : v); }));
         }));
-      }
       return card('perf', 'bars', 'Performance by type', 'Posts at least 3 days old', null, body);
     }
     function topCard() {
@@ -261,9 +236,7 @@
             var x0 = new Date(x.post.t);
             return el('tr', null, el('td', { style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
               el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt),
-              [x.post.reach, null, x.post.saves, x.post.shares, x.post.follows].map(function (v, i) {
-                var key = ['reach', '', 'saves', 'shares', 'follows'][i], c = i < 2 ? xc(x.x) : rel(v, top.map(function (y) { return y.post[key]; }));
-                return el('td', { class: 'n' }, cv(i === 1 ? x.x.toFixed(1) + 'x' : f0(v), c)); }));
+              [x.post.reach, null, x.post.saves, x.post.shares, x.post.follows].map(function (v, i) { return el('td', { class: 'n' }, i === 1 ? x.x.toFixed(1) + 'x' : f0(v)); }));
           }));
         }, 5);
       }
@@ -348,9 +321,7 @@
         var rs = A.whatsWorking(posts(), A.wordsByPost(d.autos || []), now());
         body = !rs.length ? el('div', { class: 'empty' }, 'Not enough posts yet. This fills in once you have posts at least 3 days old.') : more(rs, function (r) {
           return table('rank', [['Group'], ['Value'], ['Posts', 1], ['Avg reach', 1], ['Avg word comments', 1], ['Follows', 1]], r.map(function (x) {
-            return el('tr', null, el('td', null, x.group === 'day' ? 'weekday' : x.group === 'time' ? 'posting time' : x.group), el('td', null, x.value), [[f0(x.posts), null], [f1(x.avgReach), 'avgReach'], [f1(x.avgWords), 'avgWords'], [f0(x.follows), 'follows']].map(function (c) {
-            var k = c[1], peers = rs.filter(function (y) { return y.group === x.group; });
-            return el('td', { class: 'n' }, k ? cv(c[0], rel(x[k], peers.map(function (y) { return y[k]; }))) : c[0]); }));
+            return el('tr', null, el('td', null, x.group === 'day' ? 'weekday' : x.group === 'time' ? 'posting time' : x.group), el('td', null, x.value), [f0(x.posts), f1(x.avgReach), f1(x.avgWords), f0(x.follows)].map(function (v) { return el('td', { class: 'n' }, v); }));
           }));
         }, 5);
       }
@@ -363,9 +334,7 @@
       else if (!d.autos.length) body = el('div', { class: 'empty' }, 'No words yet. Create a word, then end your next post with “Comment GUIDE for the link”. Everyone who comments it gets your link by DM.');
       else {
         var by = new Map((d.picks || []).map(function (p) { return [p.id, p]; }));
-        var fnl = {}; A.wordFunnel(d.autos).forEach(function (x) { fnl[x.word] = x.comments; });
-        var wkey = function (a) { return (a.keywords || []).join(', ') || '(any comment)'; }, wcom = d.autos.map(function (a) { return fnl[wkey(a)] || 0; });
-        body = el('div', null, el('div', { class: 'wordchips' }, d.autos.map(function (a) { var c = rel(fnl[wkey(a)] || 0, wcom); return (a.keywords && a.keywords.length ? a.keywords : ['(any comment)']).map(function (k) { return el('span', { class: 'word ' + c }, k); }); })),
+        body = el('div', null, el('div', { class: 'wordchips' }, d.autos.map(function (a) { return (a.keywords && a.keywords.length ? a.keywords : ['(any comment)']).map(function (k) { return el('span', { class: 'word' }, k); }); })),
           el('div', { class: 'words wlist' }, d.autos.map(function (a) { return ctx.wordRow(a, by.get(a.platformPostId)); })));
       }
       return card('words', 'chat', 'Comment words', 'Pause, edit or delete a word. A post can have one live word.', el('a', { class: 'dashbtn primary', href: '#/new' }, 'New word'), body);
@@ -384,7 +353,7 @@
         return !w.length ? empty('This needs at least 4 posts from the last 60 days.') : table('rank', [['Date'], ['Type'], ['Post'], ['Reach', 1], ['x usual', 1]], w.map(function (x) {
           var u = safeUrl(x.post.url), txt = ctx.clip(x.post.text || tname[x.post.type], 70), x0 = new Date(x.post.t);
           return el('tr', null, el('td', { style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
-            el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt), el('td', { class: 'n' }, cv(f0(x.post.reach), xc(x.x))), el('td', { class: 'n' }, cv(x.x.toFixed(1) + 'x', xc(x.x))));
+            el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt), el('td', { class: 'n' }, f0(x.post.reach)), el('td', { class: 'n' }, x.x.toFixed(1) + 'x'));
         }));
       });
     }
@@ -409,7 +378,7 @@
         var c = A.captionLength(posts(), now());
         return c.every(function (x) { return !x.posts; }) ? empty('This fills in once you have posts that are at least 3 days old.') :
           table('rank', [['Caption'], ['Posts', 1], ['Avg reach', 1], ['Avg saves', 1], ['Avg sends', 1]], c.map(function (x) {
-            return el('tr', null, el('td', null, x.label), el('td', { class: 'n' }, f0(x.posts)), ['avgReach', 'avgSaves', 'avgShares'].map(function (k) { return el('td', { class: 'n' }, x.posts ? cv(f1(x[k]), rel(x[k], c.filter(function (y) { return y.posts; }).map(function (y) { return y[k]; }))) : '–'); }));
+            return el('tr', null, el('td', null, x.label), el('td', { class: 'n' }, f0(x.posts)), [x.avgReach, x.avgSaves, x.avgShares].map(function (v) { return el('td', { class: 'n' }, x.posts ? f1(v) : '–'); }));
           }));
       });
     }
@@ -417,7 +386,7 @@
       return guard('tags', 'link', 'Hashtags', 'Hashtags you used on at least 2 posts, best average reach first. The x column is against your usual post.', function () {
         var h = A.hashtags(posts(), now(), 10);
         return !h.length ? empty('No hashtag has been used on 2 or more posts yet.') : table('rank', [['Hashtag'], ['Posts', 1], ['Avg reach', 1], ['x usual', 1]], h.map(function (x) {
-          return el('tr', null, el('td', null, x.tag), el('td', { class: 'n' }, f0(x.posts)), el('td', { class: 'n' }, cv(f1(x.avgReach), rel(x.avgReach, h.map(function (y) { return y.avgReach; })))), el('td', { class: 'n' }, cv(x.x.toFixed(1) + 'x', xc(x.x))));
+          return el('tr', null, el('td', null, x.tag), el('td', { class: 'n' }, f0(x.posts)), el('td', { class: 'n' }, f1(x.avgReach)), el('td', { class: 'n' }, x.x.toFixed(1) + 'x'));
         }));
       });
     }
@@ -425,8 +394,8 @@
       return guard('rhythm', 'trend', 'Posting rhythm', 'The last 12 weeks, grouped by how many posts went out that week, against the reach the week brought in.', function () {
         var r = A.rhythm(posts(), now(), 12);
         return el('div', null, el('p', { class: 'hint' }, 'You averaged ', el('b', null, f1(r.perWeek)), ' posts a week.'),
-          table('rank', [['Posts in the week'], ['Weeks', 1], ['Avg reach for the week', 1]], r.buckets.filter(function (b) { return b.weeks; }).map(function (b, i, all) {
-            return el('tr', null, el('td', null, b.label), el('td', { class: 'n' }, f0(b.weeks)), el('td', { class: 'n' }, cv(f1(b.avgReach), rel(b.avgReach, all.map(function (y) { return y.avgReach; })))));
+          table('rank', [['Posts in the week'], ['Weeks', 1], ['Avg reach for the week', 1]], r.buckets.filter(function (b) { return b.weeks; }).map(function (b) {
+            return el('tr', null, el('td', null, b.label), el('td', { class: 'n' }, f0(b.weeks)), el('td', { class: 'n' }, f1(b.avgReach)));
           })));
       });
     }
@@ -454,7 +423,7 @@
         var msg = gp.done ? 'Goal reached. Set a new one when you are ready.' : gp.weeksLeft === 0 ? 'The date has passed. Update the goal to keep going.' :
           gp.need == null ? '' : 'You need about ' + f1(gp.need) + ' new followers a week. Over the last 30 days you gained ' + (gp.pace == null ? 'an unknown number' : f1(gp.pace)) + ' a week' + (gp.onTrack == null ? '.' : gp.onTrack ? ', so you are on track.' : ', so you are behind.');
         body = el('div', null, el('p', { class: 'hint' }, el('b', null, f0(gp.cur)), ' of ' + f0(gp.target) + ' followers by ' + nice(goal.by) + ' (' + Math.round(gp.pct) + '%)'),
-          el('div', { class: 'meter ' + (gp.done || gp.onTrack ? 'good' : gp.onTrack === false ? 'bad' : ''), role: 'img', 'aria-label': Math.round(gp.pct) + ' percent of the way' }, el('i', { style: 'width:' + Math.round(gp.pct) + '%' })), el('p', { class: 'hint ' + (gp.done || gp.onTrack ? 'good' : gp.onTrack === false ? 'bad' : '') }, msg), form);
+          el('div', { class: 'meter', role: 'img', 'aria-label': Math.round(gp.pct) + ' percent of the way' }, el('i', { style: 'width:' + Math.round(gp.pct) + '%' })), el('p', { class: 'hint' }, msg), form);
       }
       return card('goal', 'star', 'Goal', sub, null, body);
     }
@@ -466,9 +435,7 @@
       var f = A.wordFunnel(d.autos), pc = function (v) { return v == null ? '–' : Math.round(v * 100) + '%'; };
       return card('funnel', 'chat', 'Word funnel', sub, null, !f.length ? empty('Nothing to show until a word has had its first comment.') :
         table('rank', [['Word'], ['Comments', 1], ['DMs sent', 1], ['Got a DM', 1], ['Link clicks', 1], ['Clicked', 1]], f.map(function (x) {
-          return el('tr', null, el('td', null, el('span', { class: 'word' }, x.word)), [[f0(x.comments), rel(x.comments, f.map(function (y) { return y.comments; }))], [f0(x.dms), rel(x.dms, f.map(function (y) { return y.dms; }))],
-            [pc(x.dmRate), x.dmRate == null ? '' : x.dmRate >= 0.9 ? 'good' : x.dmRate >= 0.6 ? 'mid' : 'bad'],
-            [f0(x.clicks), rel(x.clicks, f.map(function (y) { return y.clicks; }))], [pc(x.clickRate), rel(x.clickRate, f.map(function (y) { return y.clickRate; }))]].map(function (c) { return el('td', { class: 'n' }, cv(c[0], c[1])); }));
+          return el('tr', null, el('td', null, el('span', { class: 'word' }, x.word)), [f0(x.comments), f0(x.dms), pc(x.dmRate), f0(x.clicks), pc(x.clickRate)].map(function (v) { return el('td', { class: 'n' }, v); }));
         })));
     }
     function linksCard() {
@@ -478,14 +445,36 @@
       return card('links', 'link', 'Link clicks', sub, null, !l.length ? empty('No word sends a link yet.') : table('rank', [['Link'], ['Words', 1], ['DMs sent', 1], ['Clicks', 1], ['Clicked', 1]], l.map(function (x) {
         var u = safeUrl(x.url);
         return el('tr', null, el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, ctx.clip(u.replace(/^https:\/\//, ''), 50)) : ctx.clip(x.url, 50)),
-          [[f0(x.words), ''], [f0(x.dms), ''], [f0(x.clicks), rel(x.clicks, l.map(function (y) { return y.clicks; }))], [x.rate == null ? '–' : Math.round(x.rate * 100) + '%', rel(x.rate, l.map(function (y) { return y.rate; }))]].map(function (c) { return el('td', { class: 'n' }, cv(c[0], c[1])); }));
+          [f0(x.words), f0(x.dms), f0(x.clicks), x.rate == null ? '–' : Math.round(x.rate * 100) + '%'].map(function (v) { return el('td', { class: 'n' }, v); }));
       })));
     }
     function unusedCard() {
       var sub = 'Live words on posts that are over a week old and have had no comments. Rewrite the call to action, pause them or delete them.';
       if (!d.autos) return card('unused', 'chat', 'Words nobody used', sub, null, el('div', { class: 'skeleton' }));
       var u = A.unusedWords(d.autos, posts(), now());
-      return card('unused', 'chat', 'Words nobody used', sub, null, !u.length ? empty('Every live word has been used at least once. Nice.') : el('div', { class: 'wordchips' }, u.map(function (x) { return el('span', { class: 'word bad' }, x.word); })));
+      return card('unused', 'chat', 'Words nobody used', sub, null, !u.length ? empty('Every live word has been used at least once. Nice.') : el('div', { class: 'wordchips' }, u.map(function (x) { return el('span', { class: 'word' }, x.word); })));
+    }
+
+    // ---- Schedule: what Zernio will publish next (read only)
+    function scheduleCard() {
+      var sc = d.sched, body, fmt = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+      if (!sc || sc.loading) body = el('div', { class: 'skeleton' });
+      else if (sc.error) body = el('div', { class: 'empty' }, 'Could not load your scheduled posts: ' + (sc.error.message || sc.error) + ' ', el('button', { class: 'dashbtn', type: 'button', onclick: loadSchedule }, 'Try again'));
+      else if (!sc.items.length) body = el('div', { class: 'empty' }, 'Nothing is scheduled for this account. Schedule a post in Zernio and it will show up here.');
+      else body = more(sc.items, function (rows) {
+        return el('div', { class: 'posts' }, rows.map(function (p) {
+          return el('div', { class: 'post sched' }, el('span', { class: 'd' }, fmt(p.t)), el('span', { class: 'cap' }, p.text ? p.text.slice(0, 160) : '(no caption)'),
+            p.approval ? el('span', { class: 'pill' }, 'Waiting for approval') : null, p.media ? el('span', { class: 'pill' }, p.media + (p.media === 1 ? ' file' : ' files')) : null);
+        }));
+      }, 10);
+      return card('schedule', 'clock', 'Schedule', 'Your next posts, soonest first. This is read only: schedule or change posts in Zernio, then press Update now.',
+        el('a', { class: 'dashbtn', href: 'https://zernio.com/dashboard', target: '_blank', rel: 'noopener' }, 'Open Zernio'), body);
+    }
+    async function loadSchedule() {
+      d.sched = { loading: true }; paint();
+      try { var items = await A.fetchScheduled(call, acct); if (!ctx.isCurrent()) return; d.sched = { items: items }; }
+      catch (e) { if (!ctx.isCurrent()) return; d.sched = { error: e }; }
+      paint();
     }
 
     // ---- Inbox and Saved replies (inbox.js): messages come from Zernio, tags, notes and saved replies stay in this browser
@@ -495,28 +484,20 @@
     var inbox = window.MRInbox.mount({ el: el, acct: acct, call: call, toast: ctx.toast, safeUrl: safeUrl, clip: ctx.clip, fill: fill });
 
     var grid = el('div', { class: 'grid' });
-    var legend = el('p', { class: 'legend' }, el('span', { class: 'cv good' }, 'Green'), ' doing well', el('span', { class: 'cv mid' }, 'Amber'), ' in the middle', el('span', { class: 'cv bad' }, 'Red'), ' needs work. Numbers are ranked against the others in the same table, and posts against your usual post.');
-    // Shown while the numbers are being fetched, so the page never looks empty or stuck.
-    var loader = el('div', { class: 'loading', role: 'status', 'aria-live': 'polite' });
-    function showLoader() {
-      loader.hidden = !d.loading;
-      var kids = d.loading ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), el('div', null, el('b', null, 'Loading your data'), el('span', null, 'Fetching your posts, followers and words from Zernio. This usually takes a few seconds.')), el('i', { class: 'bar', 'aria-hidden': 'true' })] : [];
-      loader.replaceChildren.apply(loader, kids);
-    }
-    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(wordsCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), growthCard(), postedCard(), perfCard(), goalCard(), timeCard(), topCard(), worstCard(), tagsCard(), workingCard(),
+    function paint() { stripe.replaceChildren(facts()); grid.replaceChildren(wordsCard(), scheduleCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), postedCard(), perfCard(), growthCard(), goalCard(), topCard(), timeCard(), worstCard(), tagsCard(), workingCard(),
         captionCard(), rhythmCard(), funnelCard(), linksCard(), unusedCard()); }
     async function refresh() {
-      d.loading = true; showLoader(); stripe.replaceChildren(facts());
+      d.loading = true; stripe.replaceChildren(facts());
       var res = await Promise.all([A.load(call, acct), ctx.loadAutomations(true).catch(function (e) { return e; }), ctx.loadPosts()]);
       if (!ctx.isCurrent()) return;
-      d.data = res[0]; d.autosError = res[1] instanceof Error ? res[1] : null; d.autos = res[1] instanceof Error ? [] : res[1]; d.picks = res[2]; d.loading = false; showLoader();
+      d.data = res[0]; d.autosError = res[1] instanceof Error ? res[1] : null; d.autos = res[1] instanceof Error ? [] : res[1]; d.picks = res[2]; d.loading = false;
       if (res[1] instanceof Error) ctx.toast(res[1].message);
       var keepOpen = Array.prototype.map.call(grid.querySelectorAll('details.post[open]'), function (n) { return n.querySelector('.d') && n.querySelector('.d').textContent; });
       paint();
+      loadSchedule();
       if (S.scrollTo) { var t = document.getElementById(S.scrollTo); S.scrollTo = null; if (t) t.scrollIntoView(); }
     }
-    ctx.mountApp(frame(ctx, [stripe, loader, legend, grid], true));
-    showLoader();
+    ctx.mountApp(frame(ctx, [stripe, grid], true));
     paint();
     refresh();
     inbox.load();

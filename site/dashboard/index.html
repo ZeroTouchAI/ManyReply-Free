@@ -151,7 +151,7 @@ details.more>summary{margin-bottom:8px}
 .posts{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .post{margin:0;border-bottom:1px solid var(--line)}
 .post:last-child{border-bottom:0}
-.post summary,.planned-row{display:grid;grid-template-columns:96px minmax(0,1.4fr) 96px minmax(0,.9fr) 64px 108px 84px 56px;gap:12px;align-items:center;padding:11px 14px;font-size:13px}
+.post summary,.planned-row{display:grid;grid-template-columns:96px minmax(0,1.4fr) auto minmax(0,.9fr) auto auto 42px 56px;gap:12px;align-items:center;padding:11px 14px;font-size:13px}
 .post summary:hover{background:var(--raise)}
 .planned-row{grid-template-columns:150px minmax(0,1fr) auto;background:var(--accent-soft);border-bottom:1px solid var(--line)}
 .planned-row b{font-weight:800;color:var(--accent-strong);font-size:12px;display:block}
@@ -230,9 +230,7 @@ tr:has(+tr.res-row) td{border-bottom:0;padding-bottom:4px}tr.res-row td{padding-
 .rch.hi{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.rch.lo{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .res span.lead{background:none;border-color:transparent;padding-left:0;font-weight:600;color:var(--text)}.res span.z{opacity:.45}.res span.win{border-color:var(--good)}.res span.win b{color:var(--good)}
 td.zero{color:var(--muted);opacity:.6}td.best{color:var(--good);font-weight:800}
-.post-head{display:grid;grid-template-columns:96px minmax(0,1.4fr) 96px minmax(0,.9fr) 64px 108px 84px 56px;gap:12px;padding:0 14px 8px;font:700 11.5px/1.2 var(--body);color:var(--muted)}
-.post summary .word,.post summary .rch,.post summary .clk,.post summary .pill{justify-self:start}.post summary .word{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:900px){.post .rch{display:none}.post-head{display:none}}
+@media (max-width:900px){.post .rch{display:none}}
 .tiles b>span{font:inherit;color:inherit}.tiles b i{font-size:12px;vertical-align:middle}
 .style{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .st-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.st-head b{font-size:16px}

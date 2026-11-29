@@ -201,15 +201,16 @@
       section('dash-h', 'Inside the dashboard', 'Once you are connected, these are the sections, in this order.',
         el('ul', { class: 'cards' },
           card('Comment words', 'Set a word on a post. Anyone who comments it gets your link by DM. Pause, edit or delete words any time.'),
+          card('Schedule', 'See which posts are scheduled and exactly when each one goes out.'),
           card('Analytics', 'Reach, views, likes, saves, sends and link clicks for any period, compared with the one before.'),
           card('Inbox', 'Read and answer your Instagram DMs in one place. Tag people and keep private notes.'),
           card('Saved replies', 'Write the answers you send often once, then drop them into any reply.'),
-          card('Growth', 'Follower history in a chart. Click any day to see what you posted around it.'),
           card('Posted', 'Every post, newest first, with how people reacted to it.'),
           card('Performance by type', 'Photos, carousels and reels side by side, so you can see which format works.'),
+          card('Growth', 'Follower history in a chart. Click any day to see what you posted around it.'),
           card('Follower goal', 'Choose how many followers you want and by when, and see if you are on track.'),
-          card('Best time to post', 'A red, yellow and green grid of the days and hours your posts did best.'),
           card('Top posts', 'Your ten best posts by reach, and what they have in common.'),
+          card('Best time to post', 'A red, yellow and green grid of the days and hours your posts did best.'),
           card('Posts to learn from', 'Your weakest posts, so you can spot what to do less of.'),
           card('Hashtags', 'Which hashtags brought the most reach, ranked.'),
           card('What’s working', 'Your posts grouped by type, weekday, time of day and comment word.'))),
@@ -452,7 +453,7 @@
     const gateBtn = bindText(el('input', { class: 'input' }), 'gateButton');
     const gateRetry = bindText(el('textarea', { class: 'textarea', rows: 4 }), 'notFollowingMessage');
     const gateBox = el('div', null,
-      fieldBox('Follow request', gateMsg, 'gateMessage', el('div', null, el('p', { class: 'hint' }, '{{post}} becomes the name of the post you picked, so when someone shows up in your Instagram inbox you can tell which post they came from.'), counter('gateMessage', MR.LIMITS.gate))),
+      fieldBox('Follow request', gateMsg, 'gateMessage', counter('gateMessage', MR.LIMITS.gate)),
       el('div', { class: 'row2 even' }, fieldBox('Button that opens your profile', gateProfile, 'gateProfileButton', counter('gateProfileButton', MR.LIMITS.gateButton)),
         fieldBox('Button they tap once following', gateBtn, 'gateButton', counter('gateButton', MR.LIMITS.gateButton))),
       el('details', { class: 'advanced' }, el('summary', null, 'What to say if they tap before following'), fieldBox('Message', gateRetry, 'notFollowingMessage')));
