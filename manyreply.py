@@ -43,6 +43,7 @@ import urllib.request
 import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from xml.etree import ElementTree
 
 sys.modules.setdefault("manyreply", sys.modules[__name__])  # `import manyreply` from writer.py/llm.py is this same module
 ROOT = Path(__file__).resolve().parent
@@ -666,6 +667,12 @@ def fmt(text):
     return re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(text))
 
 
+# Slide pages carry text and drawings written by an AI that has read strangers' web pages. Everything is escaped or cleaned
+# on the way in; this is the second lock: the page itself may load only its fonts, and may never run a script or open a frame.
+PAGE_HEAD = ('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+             'style-src \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">')
+
+
 def slide_html(s, i, n, handle, badge="", style="ember", keyword="", tall="", foot=None, art=""):
     """One slide as a web page. `tall` (a label such as "NEW POST") switches to the 9:16 Story shape, keeping
     text clear of the top and bottom strips where Instagram draws its own buttons."""
@@ -682,18 +689,18 @@ def slide_html(s, i, n, handle, badge="", style="ember", keyword="", tall="", fo
     body = "".join(f'<div class="li">{fmt(l[2:])}</div>' if l.startswith("- ") else f"<div>{fmt(l)}</div>"
                    for l in (l.strip() for l in s.get("body", "").splitlines()) if l)
     word = s.get("word", "")
-    badges = ([f'<div class="badge cta">Comment {keyword} for the link</div>'] if keyword else []) + \
+    badges = ([f'<div class="badge cta">Comment {html.escape(keyword)} for the link</div>'] if keyword else []) + \
              ([f'<div class="badge">{fmt(badge)}</div>'] if badge else [])
     parts = [
         f'<div class="kicker">{fmt(s["kicker"])}</div>' if s.get("kicker") else
         f'<div class="num">{i:02d}</div>' if 0 < i < n - 1 else "",
         f'<h1 style="font-size:calc({size}px * var(--k,1))">{fmt(title)}</h1>',
-        f'<div class="word" style="font-size:{min(170, int(1150 / max(len(word), 1)))}px">{word}</div>' if word else "",
+        f'<div class="word" style="font-size:{min(170, int(1150 / max(len(word), 1)))}px">{html.escape(word)}</div>' if word else "",
         f'<div class="body">{body}</div>' if body else "",
         f'<div class="badges">{"".join(badges)}</div>' if badges and i == 0 else "",
     ]
     bar = "".join(f'<i class="{"on" if j <= i else ""}"></i>' for j in range(n))
-    return (f'<!doctype html><meta charset="utf-8"><style>{SLIDE_CSS}{extra}</style><body style="{colours}">'
+    return (f'{PAGE_HEAD}<style>{SLIDE_CSS}{extra}</style><body style="{colours}">'
             f'<div class="top"><b>@{handle}</b><span>{tall or f"{i + 1:02d} / {n:02d}"}</span></div>'
             f'<div class="main">{"".join(parts)}</div>'
             f'<div class="foot"><div class="bar">{"" if n == 1 else bar}</div><span>'
@@ -855,14 +862,30 @@ MASCOT = ('<svg viewBox="0 0 300 300" style="position:absolute;left:40px;bottom:
           '<path d="M60 300c4-60 46-90 90-90s86 30 90 90" fill="#FF7A1A" stroke="#111" stroke-width="7"/></svg>')
 
 
+SVG_TAGS = set("svg g defs path rect circle ellipse line polyline polygon linearGradient radialGradient stop clipPath mask "
+               "pattern title desc".split())
+
+
 def clean_art(svg):
-    """The post's illustration, made safe to render: one plain <svg>, no scripts, no event handlers, no outside links."""
-    svg = (svg or "").strip()
-    if not svg.lower().startswith("<svg") or len(svg) > 20000:
+    """The post's illustration, rebuilt from plain shapes only: anything not in SVG_TAGS, every event handler and every
+    outside link is left out. A drawing that is not well-formed is dropped; the slide still works without it."""
+    svg = re.sub(r"(?s)<!--.*?-->", "", svg if isinstance(svg, str) else "").strip()
+    if not svg.lower().startswith("<svg") or len(svg) > 20000 or "<!" in svg:
         return ""
-    svg = re.sub(r"(?is)<(script|foreignObject|iframe|image|use)\b.*?(</\1>|/>)", "", svg)
-    svg = re.sub(r"(?i)\son\w+\s*=\s*(\"[^\"]*\"|'[^']*')", "", svg)
-    return re.sub(r"(?i)\s(xlink:)?href\s*=\s*(\"(?!#)[^\"]*\"|'(?!#)[^']*')", "", svg)
+    try:
+        root = ElementTree.fromstring(re.sub(r"\sxmlns(:\w+)?\s*=\s*(\"[^\"]*\"|'[^']*')|\bxlink:(?=href)", " ", svg))
+    except (ElementTree.ParseError, ValueError):
+        return ""
+    if root.tag != "svg":
+        return ""
+    for el in root.iter():
+        for child in [c for c in el if c.tag not in SVG_TAGS]:
+            el.remove(child)
+        for name, value in list(el.attrib.items()):
+            outside = re.search(r"(?i)url\((?!\s*['\"]?#)|\\|@import", value) or name == "href" and not value.startswith("#")
+            if not re.fullmatch(r"[A-Za-z][\w-]*", name) or name.lower().startswith("on") or outside:
+                del el.attrib[name]
+    return ElementTree.tostring(root, encoding="unicode")
 
 
 def v2_slide(s, i, n, handle, badge, style, keyword, tall, art):
@@ -890,7 +913,7 @@ def v2_slide(s, i, n, handle, badge, style, keyword, tall, art):
         cta = lambda left: f'<div class="cta"><span>{left}</span><b>COMMENT "{html.escape(kw)}"</b></div>'
         head = f'<h1 style="--h:{h(104, 88, 72)}px">{title}</h1>'
         if kind == "cover":
-            return top + wm + head + term(660, "~/" + (kw or "repo").lower(), f'<span class="c">$</span> {kicker or "new tool"}\n{text or ""}') + cta(badge or handle)
+            return top + wm + head + term(660, "~/" + html.escape(kw or "repo").lower(), f'<span class="c">$</span> {kicker or "new tool"}\n{text or ""}') + cta(badge or handle)
         if kind == "recap":
             return top + wm + head + term(400, "recap.md", "\n".join(f'<span class="g">✓</span> {x}' for x in items)) + cta("Screenshot this")
         if kind == "cta":
@@ -991,7 +1014,7 @@ def v2_page(s, i, n, handle, badge, style, keyword, tall, art, foot=None):
            f'justify-content:center;gap:16px;background:#FFE14D;color:#111;border-radius:24px;font:800 46px/1 Poppins,sans-serif;white-space:nowrap;'
            f'box-shadow:0 10px 30px rgba(0,0,0,.25)">💬 Comment <span style="background:#111;color:#FFE14D;padding:8px 16px;'
            f'border-radius:12px">{html.escape(keyword)}</span> for the link</div>') if tall and foot and keyword else ""
-    return (f'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="{V2_FONTS}"><style>{V2_CSS}{size}</style>'
+    return (f'{PAGE_HEAD}<link rel="stylesheet" href="{V2_FONTS}"><style>{V2_CSS}{size}</style>'
             f'<body class="{st}" style="margin:0">{bar}<div class="slide {st}">{inner}</div></body>')
 
 

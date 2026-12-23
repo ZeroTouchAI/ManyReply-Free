@@ -1,6 +1,7 @@
 """Run: python test_manyreply.py"""
 from datetime import datetime, timedelta, timezone
 
+import manyreply as m
 from manyreply import versus_typical, STYLES, clean_link, fmt, growth_scores, queue_add, score, slide_html, validate, waiting
 
 good = {
@@ -39,6 +40,22 @@ assert fmt("a *b* <c>") == "a <em>b</em> &lt;c&gt;"
 for style in STYLES:
     assert ">03 / 05<" in slide_html({"title": "T"}, 2, 5, "me", style=style)
 assert "Comment AGENT for the link" in slide_html({"title": "T"}, 0, 5, "me", keyword="AGENT")
+# nothing the AI writes can become live code on a slide page, in any look
+_evil = "<script>x()</script><img src=x onerror=x()>"
+for style in [*STYLES, *m.V2_STYLES]:
+    for i in range(3):
+        _page = slide_html({"title": _evil, "kicker": _evil, "body": f"- {_evil}\n{_evil}", "word": _evil}, i, 3, "me", badge=_evil, style=style, art=_evil)
+        assert "<script" not in _page and "<img" not in _page, (style, i)
+        assert _page.index("default-src 'none'") < _page.index("<style"), "the page's own lock comes first"
+for _bad in ("<svg/onload=x()></svg>", '<svg onload=x()><path d="M0 0"/></svg>', "<svg><script>x()", '<svg></svg><meta http-equiv="refresh" content="0;url=file:///etc/passwd">',
+             '<!DOCTYPE svg [<!ENTITY a "b">]><svg>&a;</svg>', '<svgx><path/></svgx>', None, ["<svg>"]):
+    assert m.clean_art(_bad) == "", _bad
+_art = m.clean_art('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" ONLOAD="x()"><defs><linearGradient id="g"/></defs><g><script>x()</script>'
+                   '<foreignObject><p>x</p></foreignObject><image href="file:///etc/passwd"/><path d="M0 0" fill="url(#g)" onclick="x()"/>'
+                   '<rect style="fill:url(https://evil.test/a)" fill="red"/><style>@import "https://evil.test"</style></g></svg>')
+for _gone in ("script", "foreign", "image", "onclick", "ONLOAD", "evil", "file:", "import"):
+    assert _gone not in _art, _gone
+assert 'viewBox="0 0 9 9"' in _art and 'fill="url(#g)"' in _art and 'fill="red"' in _art, "ordinary drawings survive"
 q = {"telegram_offset": 0, "items": []}
 assert queue_add(q, ledger, "look https://github.com/a/b.git and https://github.com/Old/Repo.", "dashboard") == [
     "https://github.com/a/b: waiting", "https://github.com/Old/Repo: already posted"]
