@@ -2,7 +2,7 @@
  * Change the design there first, then copy it here (only SOURCE and VERSION are ours). The project list is read live from that repo.
  * It is a file of its own because this site allows no inline scripts. */
 (function () {
-  var SOURCE = 'manyreply', VERSION = '2.1.0';
+  var SOURCE = 'manyreply', VERSION = '2.2.0';
   var root = document.getElementById('zt-makers');
   function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function link(a, url) { a.href = url; a.target = '_blank'; a.rel = 'noreferrer'; return a; }

@@ -38,16 +38,14 @@ Zernio from your browser:
 Your key is stored only in your browser (this tab, unless you tick "keep me connected") and is sent only to zernio.com.
 The page may otherwise only talk to its own account service (`docs/api/account.js`), which never receives the key.
 
-**Accounts** use Google sign-in and need a server:
+**Accounts** use Google sign-in and need a server, but no database:
 
 1. Deploy `docs/` as a Vercel project.
-2. In Vercel, **Storage**, create an Upstash Redis database and connect it to the project. That sets `KV_REST_API_URL`
-   and `KV_REST_API_TOKEN`.
-3. In [Google Cloud, Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type
+2. In [Google Cloud, Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type
    **Web application** with the redirect address `https://YOUR-SITE/api/account`. Under **Audience**, publish the app.
-4. In Vercel, **Settings, Environment Variables**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
+3. In Vercel, **Settings, Environment Variables**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
 
-The `manyreply:users` key in the database lists who signed up.
+There is no database: the login lives in a signed cookie in each visitor's browser.
 
 **Publish your own copy without accounts:** set `accounts: false` in `docs/config.js`, fork this repository, then in **Settings, Pages** choose **Deploy from a branch**, branch
 `main`, folder `/docs`. Run the tests with `node --test tests/*.test.mjs`.

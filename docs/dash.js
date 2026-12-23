@@ -65,7 +65,7 @@
         return el('section', null, el('h3', null, g[0]), el('dl', null, g[1].map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; })));
       })),
       el('p', { class: 'helpintro' }, 'Still stuck? Email ', el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply%20help' }, ACC.contact), '.'),
-      ACC.email() && el('p', { class: 'helpintro' }, 'Your account: ' + ACC.email() + '. ', el('button', { class: 'linkbtn', type: 'button', onclick: function () { close(); ACC.deleteDialog(el, window.MRLeave); } }, 'Delete account')));
+      ACC.email() && el('p', { class: 'helpintro' }, 'Logged in as ' + ACC.email() + '.'));
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // a click on the dimmed area closes it
     return dlg;
   }

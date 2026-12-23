@@ -69,14 +69,12 @@
     disconnected();
     go('#/');
   }
-  /** Leaves the account too. The Zernio key goes with it, so the next person on this browser cannot use it. */
-  function leave() { keep.clear(); location.replace('../'); }
+  /** The Zernio key goes too, so the next person on this browser cannot use it. */
   async function logOut() {
     try { await ACC.logOut(); } catch (e) { toast(e.message); return; }
-    leave();
+    keep.clear(); location.replace('../');
   }
   window.MRLogOut = logOut;
-  window.MRLeave = leave;
 
   // ---------------------------------------------------------------- the phone
 
