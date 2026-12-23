@@ -29,16 +29,21 @@ If you already make your own posts and only want the "comment a word, get the li
 `docs/app/`. `docs/` itself is a one-page home page for it. Both are static pages, and the dashboard talks straight to
 Zernio from your browser:
 
-1. Connect your Instagram in [Zernio](https://zernio.com) and create an API key.
-2. Open the dashboard, paste the key, pick a post (or paste its link), type the word and the link people should get.
+1. Create a ManyReply account on the page (email and password), then connect your Instagram in
+   [Zernio](https://zernio.com) and create an API key.
+2. In the dashboard, paste the key, pick a post (or paste its link), type the word and the link people should get.
 3. End your post with "Comment WORD for the link". Everyone who comments it gets your link by DM, and people who don't
    follow you yet are asked to follow first.
 
 Your key is stored only in your browser (this tab, unless you tick "keep me connected") and is sent only to zernio.com.
-The page's content security policy forbids it from talking to anyone else.
+The page may otherwise only talk to its own account service (`docs/api/account.js`), which never receives the key.
 
-**Publish your own copy:** fork this repository, then in **Settings, Pages** choose **Deploy from a branch**, branch
-`main`, folder `/docs`. Run the logic tests with `node --test tests/lib.test.mjs`.
+**Accounts** need a server: deploy `docs/` as a Vercel project and connect an Upstash Redis database to it (Vercel,
+Storage). That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; nothing else is needed. The `manyreply:users` key lists who
+signed up.
+
+**Publish your own copy without accounts:** set `accounts: false` in `docs/config.js`, fork this repository, then in **Settings, Pages** choose **Deploy from a branch**, branch
+`main`, folder `/docs`. Run the tests with `node --test tests/*.test.mjs`.
 
 Fonts (Bricolage Grotesque and Figtree) are self-hosted under the SIL Open Font License; the licences are in `docs/fonts/`.
 

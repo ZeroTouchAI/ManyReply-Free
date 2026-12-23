@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const MR = window.MR;
-  const CFG = window.MANYREPLY_CONFIG || {};
+  const ACC = window.MRAccount;
   const ZERNIO_HOME = 'https://zernio.com';
   const ZERNIO_KEYS = 'https://zernio.com/dashboard/api-keys';
   const root = document.getElementById('app');
@@ -51,6 +51,7 @@
       } catch (e) { /* storage blocked: the key stays in memory for this visit */ }
     },
     clear() { try { sessionStorage.removeItem('mrdm.key'); localStorage.removeItem('mrdm.key'); } catch (e) { /* nothing to clear */ } },
+    owner(v) { try { if (v === undefined) return localStorage.getItem('mrdm.owner') || ''; localStorage.setItem('mrdm.owner', v); } catch (e) { /* storage blocked */ } return ''; },
     account(id) { try { if (id) localStorage.setItem('mrdm.account', id); else return localStorage.getItem('mrdm.account') || ''; } catch (e) { return ''; } return ''; },
   };
 
@@ -69,10 +70,11 @@
     const top = el('header', { class: 'topbar' },
       el('a', { class: 'brand', href: '#/' }, logo(), 'ManyReply', el('small', null, 'DM')),
       signedIn && S.account && el('div', { class: 'who' }, el('span', null, 'Connected as ', el('strong', null, '@' + S.account.username)),
-        el('button', { class: 'btn quiet small', type: 'button', onclick: signOut }, 'Disconnect')));
+        el('button', { class: 'btn quiet small', type: 'button', onclick: signOut }, 'Disconnect')),
+      !signedIn && ACC.email() && el('div', { class: 'who' }, el('span', null, ACC.email()), el('button', { class: 'btn quiet small', type: 'button', onclick: logOut }, 'Log out')));
     const foot = el('footer', { class: 'foot' },
       el('span', null, 'Your key stays in this browser and is sent only to zernio.com.'),
-      el('a', { href: CFG.repoUrl || '#', target: '_blank', rel: 'noopener' }, 'Free and open source'),
+      el('a', { href: 'mailto:' + ACC.contact }, 'Contact us'),
       el('span', null, 'Built on Zernio. Not affiliated with Instagram, Meta or Zernio.'));
     root.replaceChildren(top, el('main', { class: 'page' }, content), foot);
   }
@@ -81,6 +83,12 @@
     Object.assign(S, { client: null, accounts: [], account: null, automations: null, posts: null, postsError: '' });
     go('#/');
   }
+  /** Leaves the account too. The Zernio key goes with it, so the next person on this browser cannot use it. */
+  async function logOut() {
+    try { await ACC.logOut(); } catch (e) { toast(e.message); return; }
+    signOut();
+  }
+  window.MRLogOut = logOut;
 
   // ---------------------------------------------------------------- the phone
 
@@ -132,6 +140,18 @@
 
   // ---------------------------------------------------------------- connect
 
+  /** Step one: an account. Nothing else opens until there is one. */
+  function accountView(error) {
+    const demo = phoneNode(MR.previewModel({ ...MR.defaults({ username: 'yourhandle' }), words: 'guide', linkUrl: 'https://example.com/guide', gate: false }, { username: 'yourhandle' }), 'follower', true);
+    shell(el('div', { class: 'connect' },
+      el('div', { class: 'connect-hero' },
+        el('h1', null, 'Turn a comment into a DM'),
+        el('p', { class: 'lead' }, 'Create your account, connect Zernio, and your dashboard opens. It takes a few minutes.'),
+        el('div', { class: 'demo' }, demo)),
+      el('div', null, error && el('div', { class: 'notice error' }, error), ACC.card(el, location.hash === '#/login' ? 'login' : 'register', () => { history.replaceState(null, '', '#/'); boot(); }))), false);
+    playDemo(demo);
+  }
+
   function connectView(error) {
     const demoModel = MR.previewModel({ ...MR.defaults({ username: 'yourhandle' }), words: 'guide', linkUrl: 'https://example.com/guide', gate: false }, { username: 'yourhandle' });
     const demo = phoneNode(demoModel, 'follower', true);
@@ -157,7 +177,7 @@
         el('p', { class: 'hint' }, 'Not sure where to find it? ', el('a', { href: ZERNIO_KEYS, target: '_blank', rel: 'noopener' }, 'Open your Zernio API keys page'), ' and create one.')),
       el('label', { class: 'check' }, remember, el('span', null, 'Keep me connected on this device', el('small', null, 'Otherwise you are disconnected when you close this tab.'))),
       el('div', { style: 'margin-top:1.2rem' }, submit), status,
-      el('p', { class: 'privacy' }, 'This page has no server. Your key is stored only in this browser and sent only to zernio.com.'));
+      el('p', { class: 'privacy' }, 'Your key is stored only in this browser and sent only to zernio.com. It is never saved to your ManyReply account.'));
     const referral = el('div', { class: 'referral' },
       el('p', null, el('strong', null, 'New to Zernio?'), ' Zernio connects your Instagram account. Its first two connected accounts are free (see their pricing).'),
       el('div', { class: 'btn-row' },
@@ -170,60 +190,12 @@
     shell(el('div', null,
       el('div', { class: 'connect' },
         el('div', { class: 'connect-hero' },
-          el('h1', null, 'Turn a comment into a DM'),
-          el('p', { class: 'lead' }, 'Pick a word. When someone comments it on your Instagram post, they get your link by DM. People who don’t follow you yet are asked to follow first.'),
-          el('ul', { class: 'badges' }, ['Free', 'Open source', 'No server', 'Your key stays in your browser'].map((t) => el('li', null, t))),
+          el('h1', null, 'Now connect Zernio'),
+          el('p', { class: 'lead' }, 'Zernio links your Instagram account and sends the DMs. Pick a word. When someone comments it on your Instagram post, they get your link by DM. People who don’t follow you yet are asked to follow first.'),
           el('div', { class: 'demo' }, demo)),
-        el('div', { class: 'panel connect-form' }, el('h2', null, 'Connect Zernio'), form, referral)),
-      moreInfo()), false);
+        el('div', { class: 'panel connect-form' }, el('h2', null, 'Connect Zernio'), form, referral))), false);
     playDemo(demo);
     keyInput.focus({ preventScroll: true });
-  }
-
-  /** The sections under the sign-in form: what this is, how it works, what it costs, and the usual questions. */
-  function moreInfo() {
-    const card = (h, t) => el('li', null, el('h3', null, h), el('p', null, t));
-    const section = (id, h, lead, body) => el('section', { class: 'info', 'aria-labelledby': id },
-      el('h2', { id }, h), lead && el('p', { class: 'info-lead' }, lead), body);
-    const faq = (q, a) => el('details', null, el('summary', null, q), el('p', null, a));
-    return el('div', { class: 'connect-more' },
-      section('how-h', 'How it works', 'Three steps. Setup takes a few minutes, and after that it runs by itself.',
-        el('ol', { class: 'cards numbered' },
-          card('Connect Zernio', 'Zernio is the service that links your Instagram account. Paste your Zernio API key above. It is checked once and kept in this browser only.'),
-          card('Pick a post and a word', 'Choose one of your posts, or any post. Type the word people should comment, write the DM they get and add your link.'),
-          card('Replies go out by themselves', 'When someone comments the word, they receive your DM. People who do not follow you yet are asked to follow first, then get the link.'))),
-      section('get-h', 'What you get', 'Everything below is free and runs in your browser.',
-        el('ul', { class: 'cards' },
-          card('Comment to DM', 'Set a word per post. Pause or change it any time from the list of your words.'),
-          card('Follow first', 'Ask people to follow you before they get the link, so each giveaway also grows your account.'),
-          card('Analytics', 'Reach, reactions, top and weakest posts, best times to post, caption length, hashtags and your growth over time.'),
-          card('Saved replies and goals', 'Keep saved replies for common questions, set a follower goal, and see which words funnel into clicks.'))),
-      section('dash-h', 'Inside the dashboard', 'Once you are connected, these are the sections, in this order.',
-        el('ul', { class: 'cards' },
-          card('Comment words', 'Set a word on a post. Anyone who comments it gets your link by DM. Pause, edit or delete words any time.'),
-          card('Analytics', 'Reach, views, likes, saves, sends and link clicks for any period, compared with the one before.'),
-          card('Inbox', 'Read and answer your Instagram DMs in one place. Tag people and keep private notes.'),
-          card('Saved replies', 'Write the answers you send often once, then drop them into any reply.'),
-          card('Growth', 'Follower history in a chart. Click any day to see what you posted around it.'),
-          card('Posted', 'Every post, newest first, with how people reacted to it.'),
-          card('Performance by type', 'Photos, carousels and reels side by side, so you can see which format works.'),
-          card('Follower goal', 'Choose how many followers you want and by when, and see if you are on track.'),
-          card('Best time to post', 'A red, yellow and green grid of the days and hours your posts did best.'),
-          card('Top posts', 'Your ten best posts by reach, and what they have in common.'),
-          card('Posts to learn from', 'Your weakest posts, so you can spot what to do less of.'),
-          card('Hashtags', 'Which hashtags brought the most reach, ranked.'),
-          card('What’s working', 'Your posts grouped by type, weekday, time of day and comment word.'))),
-      section('free-h', 'Free, and private', null,
-        el('div', { class: 'two' },
-          el('div', null, el('h3', null, 'Your key stays with you'), el('p', null, 'There is no ManyReply server and no account. Your key is stored only in this browser and sent only to zernio.com. Disconnect removes it.')),
-          el('div', null, el('h3', null, 'What it costs'), el('p', null, 'This tool is free and open source. Zernio is a separate service with its own plans, and its first two connected accounts are free. Check their pricing before you rely on it.')))),
-      section('faq-h', 'Questions', null,
-        el('div', { class: 'faq' },
-          faq('Where do I find my Zernio API key?', 'Sign in to Zernio and open the API keys page (zernio.com/dashboard/api-keys), then create a key. Connect your Instagram account in Zernio first, or this page will tell you no account was found.'),
-          faq('Is it safe to paste my key here?', 'The page has no server and may only talk to zernio.com. The code is public, so anyone can check that. You can also create a key just for this tool and delete it later.'),
-          faq('Does it work with other networks?', 'No. It works with Instagram comments on your own posts.'),
-          faq('Why do some analytics numbers say they are unavailable?', 'Some Zernio analytics need an add-on on your Zernio plan. Those cards say so, and everything else keeps working.'),
-          faq('Who makes this?', 'ZeroTouchAI. It is not affiliated with Instagram, Meta or Zernio.'))));
   }
 
   async function connect(key, remember) {
@@ -563,6 +535,7 @@
   function render() {
     const id = ++renderId;
     const h = location.hash || '#/';
+    if (ACC.on && !ACC.email()) return accountView();
     if (!S.client) return connectView();
     if (h === '#/new') return editorView(null, id);
     const m = h.match(/^#\/edit\/(.+)$/);
@@ -572,6 +545,10 @@
   window.addEventListener('hashchange', render);
 
   async function boot() {
+    root.replaceChildren(el('p', { class: 'boot' }, 'Loading ManyReply…'));
+    try { await ACC.check(); } catch (e) { return accountView(e.message); }
+    if (ACC.on && !ACC.email()) return render();
+    if (keep.owner() !== (ACC.email() || '')) { keep.clear(); keep.owner(ACC.email() || ''); } // someone else's key on a shared browser
     const key = keep.load();
     if (!key) return render();
     root.replaceChildren(el('p', { class: 'boot' }, 'Connecting to Zernio…'));

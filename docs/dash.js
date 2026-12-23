@@ -1,7 +1,7 @@
 /* The dashboard, built from the original ManyReply design: sidebar, facts strip, then Analytics, Comment words, Top posts and the rest (see paint()). app.js hands over what it owns; numbers come from analytics.js. */
 (function () {
   'use strict';
-  var A = window.MRA;
+  var A = window.MRA, ACC = window.MRAccount;
   var ICONS = {
     home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', bars: 'M5 20V11M10 20V5M15 20v-7M20 20V8', trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
     file: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', chat: 'M4 5h16v11H9l-5 4z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
@@ -9,7 +9,7 @@
     send: 'M21 3L10 14M21 3l-7 18-4-8-8-4z', bookmark: 'M6 3h12v18l-6-4-6 4z', star: 'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z',
     link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', click: 'M9 9l11 4-5 2-2 5zM5 3v3M3 5h3',
     play: 'M7 4v16l13-8z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',
-    mail: 'M3 6h18v12H3zM3 7l9 7 9-7', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', plus: 'M12 5v14M5 12h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
+    out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', plus: 'M12 5v14M5 12h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
   };
   var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect x="19" y="1" width="10" height="6" rx="3" fill="url(#lg)"/><rect x="18" y="38" width="12" height="8" rx="2.5" fill="url(#lg)"/><rect x="2" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="41" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="7" y="7" width="34" height="32" rx="11" fill="#0B1229" stroke="url(#lg)" stroke-width="4"/><rect x="17" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><rect x="27" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><path d="M18 29c3.5 2.6 8.5 2.6 12 0" stroke="#7DD3FC" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
   var IG = '<svg class="i ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>';
@@ -63,7 +63,9 @@
       el('p', { class: 'helpintro' }, 'ManyReply DM turns Instagram comments into DMs and shows how your posts perform. Here is what each part does.'),
       el('div', null, HELP.map(function (g) {
         return el('section', null, el('h3', null, g[0]), el('dl', null, g[1].map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; })));
-      })));
+      })),
+      el('p', { class: 'helpintro' }, 'Still stuck? Email ', el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply%20help' }, ACC.contact), '.'),
+      ACC.email() && el('p', { class: 'helpintro' }, 'Your account: ' + ACC.email() + '. ', el('button', { class: 'linkbtn', type: 'button', onclick: function () { close(); ACC.deleteDialog(el, ctx.signOut); } }, 'Delete account')));
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // a click on the dimmed area closes it
     return dlg;
   }
@@ -82,10 +84,12 @@
       el('a', { class: 'brand', href: '#/' }, svgNode(LOGO), el('span', null, 'Many', el('b', null, 'Reply')), el('small', null, 'DM')),
       el('nav', { 'aria-label': 'Sections' }, NAV.map(function (n, i) {
         return el('a', { href: '#/', class: i === 0 ? 'on' : null, onclick: function (e) { e.preventDefault(); go(n[0]); } }, ico(n[1]), n[2]);
-      }), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'Help')),
+      }), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'Help'),
+        el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
+        ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out')),
       el('div', { class: 'promo' },
         el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, '@' + acct.username), el('span', null, 'Connected on Instagram'))),
-        picker, el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect')));
+        picker, el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect Zernio')));
     // The "More from the makers" footer lives inside the main column, so the left menu runs the full height of the page.
     var foot = FOOT && FOOT.cloneNode(true);
     return el('div', { class: 'app' }, side, el('div', { class: 'main', id: 'top' }, content, foot), help);

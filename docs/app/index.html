@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ManyReply DM: send a link to everyone who comments your word</title>
-<meta name="description" content="Pick a word. When someone comments it on your Instagram post, they get your link by DM. Free, and your key never leaves your browser.">
+<meta name="description" content="Pick a word. When someone comments it on your Instagram post, they get your link by DM. Free, with your own account.">
 <meta name="referrer" content="no-referrer">
-<!-- This page holds an API key, so it may only run its own scripts and talk to zernio.com. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src https://zernio.com; base-uri 'none'; form-action 'none'">
+<!-- This page holds an API key, so it may only run its own scripts and talk to zernio.com and its own account service. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://zernio.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A6BFF'/%3E%3Crect x='6' y='7' width='14' height='9' rx='4.5' fill='%23FFE14D'/%3E%3Crect x='12' y='17' width='14' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../styles.css">
@@ -18,24 +18,25 @@
 <div id="app"><p class="boot">Loading ManyReply DM…</p></div>
 <noscript><p class="boot">ManyReply DM needs JavaScript. It runs entirely in your browser.</p></noscript>
 <footer class="site-foot">
-  <section class="more" aria-labelledby="more-h">
-    <h2 id="more-h">More from the makers</h2>
-    <p class="more-lead">ManyReply DM is made by ZeroTouchAI. Here is what else we make, and what each one does, so you know before you click.</p>
-    <ul class="more-grid">
-    <li><a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" rel="noopener">HiggsView</a><p>A free AI video and image studio. Pick from top models, see the estimated cost before you generate, and bring your own Kie.ai key to pay raw provider prices. No subscription.</p></li>
-    <li><a href="https://carinly.com/?utm_source=manyreply&amp;utm_medium=referral" rel="noopener">Carinly</a><p>A private app for two people, made for couples who live apart. It turns small daily rituals into closeness in one shared space. It is not another photo and chat app.</p></li>
-    <li><a href="https://effortlesssocialmedia.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" rel="noopener">Effortless Social Media</a><p>Turns one source story into ready-to-post content for X, Instagram, Facebook, LinkedIn, Pinterest and a blog. You approve each step before anything posts.</p></li>
-    <li><a href="https://effortlesscoldcalling.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" rel="noopener">Effortless Cold Calling</a><p>An AI voice agent that cold-calls your leads for you. You buy call credits and follow the results on a dashboard.</p></li>
-    <li><a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" rel="noopener">Effortless UGC</a><p>Give it a product and your website address, and it creates a UGC-style ad image that matches your brand.</p></li>
-    </ul>
-  </section>
-  <p class="ver">Version 1.5.1 · Powered by <a href="https://zerotouchai.com" rel="noopener">ZeroTouchAI.com</a></p>
+  <p class="powered">Powered by <a href="https://zerotouchai.com" target="_blank" rel="noopener">ZeroTouchAI.com</a></p>
+  <h2 class="makers-title">More from the makers</h2>
+  <div class="makers-grid">
+    <a href="https://job-application-system-wine.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Joby</b><span>Finds jobs that fit your resume, writes tailored applications and tracks every reply.</span></a>
+    <a href="https://carinly.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Carinly</b><span>Stay close in a long-distance relationship: private chat, two clocks, visit planning and shared moments.</span></a>
+    <a href="https://effortlesssocialmedia.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Social Media</b><span>Finds news in your field, writes posts for every platform and publishes them once you approve.</span></a>
+    <a href="https://effortlesscoldcalling.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Cold Calling</b><span>An AI voice agent that calls your leads, books callbacks and emails you every result.</span></a>
+    <a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless UGC</b><span>Upload a product photo and get scroll-stopping UGC-style ad images made from your brand.</span></a>
+    <a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Higgsview</b><span>A free AI video and image studio with the top models at raw prices, no subscription.</span></a>
+  </div>
+  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="../privacy.html">Privacy</a><span>Version 1.6.0</span></p>
+  <p class="legal">Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</p>
 </footer>
 
 <script src="../config.js"></script>
 <script src="../lib.js"></script>
 <script src="../analytics.js"></script>
 <script src="../inbox.js"></script>
+<script src="../account.js"></script>
 <script src="../dash.js"></script>
 <script src="../app.js"></script>
 </body>
