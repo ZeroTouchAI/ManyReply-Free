@@ -14,4 +14,4 @@
 .site-foot .legal + .legal { margin-top: 0.6rem; }
 .site-foot :focus-visible { outline-color: #fff; }
 @media (max-width: 760px) { .makers-grid { grid-template-columns: 1fr; } }
-.app .site-foot { border-radius: 16px; }
+body:has(.app) .app .site-foot { border-radius: 16px; padding: 2rem 1.25rem 2.2rem; }
