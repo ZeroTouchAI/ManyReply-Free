@@ -77,19 +77,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 0.38rem 0.6rem 0.34rem; border-radius: 5px; box-decoration-break: clone; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
-/* ---- connect */
-.connect { display: grid; gap: 2.5rem; align-items: center; padding-top: 1rem; }
-@media (min-width: 900px) { .connect { grid-template-columns: 1.1fr 0.9fr; gap: 4rem; padding-top: 2.5rem; } }
-.connect-hero p.lead { font-size: 1.2rem; max-width: 34rem; margin-top: 1.1rem; color: var(--ink); }
-.connect-hero .demo { margin-top: 2rem; }
-.connect-form h2 { margin-bottom: 0.2rem; }
-@media (max-width: 899px) { .connect-hero .demo { display: none; } .connect { gap: 1.5rem; } }
-.referral { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 0.925rem; }
-.referral .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
-.small { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
-.privacy { margin-top: 1rem; font-size: 0.875rem; color: var(--muted); }
-.steps-help { margin: 0.6rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem; }
-
 /* ---- the words */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
 .head .tools { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
@@ -177,34 +164,19 @@ fieldset.section { min-width: 0; margin-inline: 0; }
 .bubble.in { background: var(--bubble-in); color: var(--ink); justify-self: start; }
 .pbtns { display: grid; gap: 0.3rem; max-width: 88%; justify-self: end; width: 88%; }
 .pbtn { text-align: center; padding: 0.5rem 0.6rem; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); font-weight: 600; font-size: 0.85rem; color: var(--blue); overflow-wrap: anywhere; }
-.phone .demo-step { opacity: 0; transform: translateY(8px); transition: opacity 0.35s ease, transform 0.35s ease; }
-.phone .demo-step.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .phone .demo-step { transition: none; opacity: 1; transform: none; } .skeleton { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 0.65rem 1rem; border-radius: 10px; font-weight: 600; z-index: 10; max-width: calc(100vw - 2rem); }
 
-/* ---- sign-in page: details under the form */
-.badges { list-style: none; margin: 1.2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.badges li { padding: 0.3rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 0.875rem; font-weight: 700; color: var(--ink); background: var(--surface); }
-.connect-more { margin-top: 3.5rem; display: grid; gap: 3rem; }
-.info h2 { font-size: 1.75rem; color: var(--ink); }
-.info-lead { margin-top: 0.4rem; color: var(--ink); max-width: 38rem; }
-.cards { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: n; }
-.cards li { padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); }
-.cards h3 { color: var(--ink); }
-.cards p, .two p { margin-top: 0.4rem; color: var(--ink); font-size: 0.95rem; }
-.cards.numbered li::before { counter-increment: n; content: counter(n); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 0.6rem; border-radius: 50%; background: var(--hl); color: var(--on-hl); font: 800 0.95rem var(--display); }
-.two { margin-top: 1.2rem; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.two h3 { color: var(--ink); }
-.faq { margin-top: 1.2rem; display: grid; gap: 0.6rem; max-width: 46rem; }
-.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 0.8rem 1rem; }
-.faq summary { cursor: pointer; font-weight: 700; color: var(--ink); }
-.faq p { margin-top: 0.5rem; color: var(--ink); font-size: 0.95rem; }
-
 /* ---- account */
-.btn.wide { width: 100%; }
-.swap { margin-top: 1.1rem; }
 .linkbtn { background: none; border: 0; padding: 0.35rem 0; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .accdlg { width: min(30rem, calc(100vw - 2rem)); padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); }
 .accdlg::backdrop { background: rgba(10, 16, 35, 0.55); }
 .accdlg p { margin-top: 0.6rem; }
 .accdlg .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+.privacy { margin-top: 1rem; font-size: 0.875rem; color: var(--muted); }
+.connectdlg { width: min(33rem, calc(100vw - 2rem)); padding: 1.8rem; border: 0; border-radius: 20px; box-shadow: 0 40px 90px -30px rgba(10, 16, 35, 0.6); }
+.connectdlg h2 { font-size: 1.75rem; font-weight: 800; padding-right: 2.5rem; }
+.dlgx { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--soft); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.dlgsteps { list-style: none; margin: 1.2rem 0 0; padding: 0; counter-reset: n; display: grid; gap: 0.7rem; }
+.dlgsteps li { counter-increment: n; position: relative; padding-left: 2.4rem; }
+.dlgsteps li::before { content: counter(n); position: absolute; left: 0; top: -1px; width: 1.65rem; height: 1.65rem; display: grid; place-items: center; border-radius: 50%; background: var(--hl); color: var(--on-hl); font: 800 0.85rem/1 var(--display); }

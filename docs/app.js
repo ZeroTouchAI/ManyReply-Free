@@ -6,7 +6,6 @@
   const ZERNIO_HOME = 'https://zernio.com';
   const ZERNIO_KEYS = 'https://zernio.com/dashboard/api-keys';
   const root = document.getElementById('app');
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const S = { client: null, accounts: [], account: null, automations: null, posts: null, postsError: '' };
   let renderId = 0;
@@ -57,69 +56,52 @@
 
   // ---------------------------------------------------------------- frame
 
-  function logo() {
-    const n = document.createElement('span');
-    n.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg>';
-    return n.firstChild;
+  function shell(content) { // the sidebar frame: your account sits at its bottom
+    root.replaceChildren(window.MRDash.frame({ S, el, go, signOut, keep, connect: connectDialog }, el('div', { class: 'editor-wrap' }, content), false));
   }
-  function shell(content, signedIn) {
-    if (signedIn && S.account && window.MRDash) { // the sidebar frame from the original design: your account and Disconnect sit at its bottom
-      root.replaceChildren(window.MRDash.frame({ S, el, go, signOut, keep }, el('div', { class: 'editor-wrap' }, content), false));
-      return;
-    }
-    const top = el('header', { class: 'topbar' },
-      el('a', { class: 'brand', href: '#/' }, logo(), 'ManyReply', el('small', null, 'DM')),
-      signedIn && S.account && el('div', { class: 'who' }, el('span', null, 'Connected as ', el('strong', null, '@' + S.account.username)),
-        el('button', { class: 'btn quiet small', type: 'button', onclick: signOut }, 'Disconnect')),
-      !signedIn && ACC.email() && el('div', { class: 'who' }, el('span', null, ACC.email()), el('button', { class: 'btn quiet small', type: 'button', onclick: logOut }, 'Log out')));
-    const foot = el('footer', { class: 'foot' },
-      el('span', null, 'Your key stays in this browser and is sent only to zernio.com.'),
-      el('a', { href: 'mailto:' + ACC.contact }, 'Contact us'),
-      el('span', null, 'Built on Zernio. Not affiliated with Instagram, Meta or Zernio.'));
-    root.replaceChildren(top, el('main', { class: 'page' }, content), foot);
+  /** What the dashboard runs on until Zernio is connected: every question gets an empty answer, so every section shows its empty state. */
+  const NOBODY = { call: async () => ({}), automations: async () => [], posts: async () => [] };
+  function disconnected() {
+    Object.assign(S, { client: NOBODY, offline: true, accounts: [], account: { _id: '', username: '' }, automations: null, posts: null, postsError: '' });
   }
   function signOut() {
     keep.clear();
-    Object.assign(S, { client: null, accounts: [], account: null, automations: null, posts: null, postsError: '' });
+    disconnected();
     go('#/');
   }
   /** Leaves the account too. The Zernio key goes with it, so the next person on this browser cannot use it. */
+  function leave() { keep.clear(); location.replace('../'); }
   async function logOut() {
     try { await ACC.logOut(); } catch (e) { toast(e.message); return; }
-    signOut();
+    leave();
   }
   window.MRLogOut = logOut;
+  window.MRLeave = leave;
 
   // ---------------------------------------------------------------- the phone
 
-  /** What people receive. `view` is 'follower' or 'new' (not following yet). In demo mode each part arrives in turn. */
-  function phoneNode(m, view, demo) {
-    const step = (node) => { if (demo) node.classList.add('demo-step'); return node; };
+  /** What people receive. `view` is 'follower' or 'new' (not following yet). */
+  function phoneNode(m, view) {
     const initial = (s) => (s || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 1) || '?';
     const dmBlock = (text, buttons) => [
-      step(el('div', { class: 'bubble' }, text)),
-      step(el('div', { class: 'pbtns' }, buttons.map((b) => el('div', { class: 'pbtn' }, b)))),
+      el('div', { class: 'bubble' }, text),
+      el('div', { class: 'pbtns' }, buttons.map((b) => el('div', { class: 'pbtn' }, b))),
     ];
     const body = [
-      step(el('div', { class: 'cmt' }, el('span', { class: 'avatar alt' }, initial(m.commenter)),
-        el('div', null, el('p', null, el('b', null, m.commenter + ' '), m.word)))),
-      m.reply && step(el('div', { class: 'cmt', style: 'margin-left:2rem' }, el('span', { class: 'avatar' }, initial(m.handle)),
-        el('div', null, el('p', null, el('b', null, m.handle + ' '), m.reply)))),
-      step(el('div', { class: 'rule' }, 'Direct message')),
+      el('div', { class: 'cmt' }, el('span', { class: 'avatar alt' }, initial(m.commenter)),
+        el('div', null, el('p', null, el('b', null, m.commenter + ' '), m.word))),
+      m.reply && el('div', { class: 'cmt', style: 'margin-left:2rem' }, el('span', { class: 'avatar' }, initial(m.handle)),
+        el('div', null, el('p', null, el('b', null, m.handle + ' '), m.reply))),
+      el('div', { class: 'rule' }, 'Direct message'),
     ];
     if (m.gate && view === 'new') {
       body.push(...dmBlock(m.gate.text, m.gate.buttons));
-      body.push(step(el('div', { class: 'rule' }, 'After they follow and tap the second button')));
+      body.push(el('div', { class: 'rule' }, 'After they follow and tap the second button'));
     }
     body.push(...dmBlock(m.dm.text, m.dm.buttons));
     return el('div', { class: 'phone', role: 'img', 'aria-label': 'Preview of the comment, the reply and the direct message' },
       el('div', { class: 'phone-bar' }, el('span', { class: 'avatar' }, initial(m.handle)), m.handle),
       el('div', { class: 'phone-body' }, body));
-  }
-  function playDemo(node) {
-    const parts = [...node.querySelectorAll('.demo-step')];
-    if (reduceMotion) { parts.forEach((p) => p.classList.add('in')); return; }
-    parts.forEach((p, i) => setTimeout(() => p.classList.add('in'), 500 + i * 650));
   }
   function previewPanel(getForm) {
     let view = 'follower';
@@ -132,7 +114,7 @@
       tabs.hidden = !m.gate;
       tabs.replaceChildren(...[['follower', 'A follower'], ['new', 'Not following yet']].map(([id, label]) =>
         el('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(view === id), onclick: () => { view = id; draw(); } }, label)));
-      holder.replaceChildren(phoneNode(m, view, false));
+      holder.replaceChildren(phoneNode(m, view));
     }
     draw();
     return { node: el('div', null, tabs, holder), update: draw };
@@ -140,62 +122,45 @@
 
   // ---------------------------------------------------------------- connect
 
-  /** Step one: an account. Nothing else opens until there is one. */
-  function accountView(error) {
-    const demo = phoneNode(MR.previewModel({ ...MR.defaults({ username: 'yourhandle' }), words: 'guide', linkUrl: 'https://example.com/guide', gate: false }, { username: 'yourhandle' }), 'follower', true);
-    shell(el('div', { class: 'connect' },
-      el('div', { class: 'connect-hero' },
-        el('h1', null, 'Turn a comment into a DM'),
-        el('p', { class: 'lead' }, 'Create your account, connect Zernio, and your dashboard opens. It takes a few minutes.'),
-        el('div', { class: 'demo' }, demo)),
-      el('div', null, error && el('div', { class: 'notice error' }, error), ACC.card(el, location.hash === '#/login' ? 'login' : 'register', () => { history.replaceState(null, '', '#/'); boot(); }))), false);
-    playDemo(demo);
-  }
-
-  function connectView(error) {
-    const demoModel = MR.previewModel({ ...MR.defaults({ username: 'yourhandle' }), words: 'guide', linkUrl: 'https://example.com/guide', gate: false }, { username: 'yourhandle' });
-    const demo = phoneNode(demoModel, 'follower', true);
+  /** The pop-up over the empty dashboard. It can be closed, and comes back from any Connect Zernio button. */
+  function connectDialog(error) {
+    const open = document.querySelector('.connectdlg');
+    if (open) open.remove();
     const keyId = uid('key');
-    const keyInput = el('input', { class: 'input', id: keyId, type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'Paste your Zernio API key', required: true });
-    const remember = el('input', { type: 'checkbox' });
-    const status = el('div', { 'aria-live': 'polite' }, error && el('div', { class: 'notice error' }, error));
-    const submit = el('button', { class: 'btn primary', type: 'submit' }, 'Connect');
-    const form = el('form', { onsubmit: async (e) => {
-      e.preventDefault();
-      const key = keyInput.value.trim();
-      if (!key) return;
-      submit.disabled = true; submit.textContent = 'Connecting…';
-      status.replaceChildren();
-      try {
-        await connect(key, remember.checked);
-      } catch (err) {
-        submit.disabled = false; submit.textContent = 'Connect';
-        status.replaceChildren(el('div', { class: 'notice error' }, err.message || String(err)));
-      }
-    } },
-      el('div', { class: 'field' }, el('label', { for: keyId }, 'Zernio API key'), keyInput,
-        el('p', { class: 'hint' }, 'Not sure where to find it? ', el('a', { href: ZERNIO_KEYS, target: '_blank', rel: 'noopener' }, 'Open your Zernio API keys page'), ' and create one.')),
-      el('label', { class: 'check' }, remember, el('span', null, 'Keep me connected on this device', el('small', null, 'Otherwise you are disconnected when you close this tab.'))),
-      el('div', { style: 'margin-top:1.2rem' }, submit), status,
-      el('p', { class: 'privacy' }, 'Your key is stored only in this browser and sent only to zernio.com. It is never saved to your ManyReply account.'));
-    const referral = el('div', { class: 'referral' },
-      el('p', null, el('strong', null, 'New to Zernio?'), ' Zernio connects your Instagram account. Its first two connected accounts are free (see their pricing).'),
-      el('div', { class: 'btn-row' },
-        el('a', { class: 'btn', href: ZERNIO_HOME, target: '_blank', rel: 'noopener' }, 'Create a free Zernio account'),
-        el('a', { class: 'btn', href: ZERNIO_KEYS, target: '_blank', rel: 'noopener' }, 'Get your API key')),
-      el('ol', { class: 'steps-help' },
-        el('li', null, 'Create a Zernio account and connect your Instagram account in it.'),
-        el('li', null, 'Open ', el('a', { href: ZERNIO_KEYS, target: '_blank', rel: 'noopener' }, 'your Zernio API keys page'), ' and create a key.'),
-        el('li', null, 'Paste it above.')));
-    shell(el('div', null,
-      el('div', { class: 'connect' },
-        el('div', { class: 'connect-hero' },
-          el('h1', null, 'Now connect Zernio'),
-          el('p', { class: 'lead' }, 'Zernio links your Instagram account and sends the DMs. Pick a word. When someone comments it on your Instagram post, they get your link by DM. People who don’t follow you yet are asked to follow first.'),
-          el('div', { class: 'demo' }, demo)),
-        el('div', { class: 'panel connect-form' }, el('h2', null, 'Connect Zernio'), form, referral))), false);
-    playDemo(demo);
-    keyInput.focus({ preventScroll: true });
+    const keyInput = el('input', { class: 'input', id: keyId, type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'Paste your key here', required: true });
+    const remember = el('input', { type: 'checkbox', checked: true });
+    const status = el('div', { 'aria-live': 'polite' }, typeof error === 'string' && el('div', { class: 'notice error' }, error));
+    const submit = el('button', { class: 'btn primary', type: 'submit' }, 'Connect Zernio');
+    const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
+    const dlg = el('dialog', { class: 'accdlg connectdlg', 'aria-labelledby': keyId + '-t' },
+      el('button', { class: 'dlgx', type: 'button', 'aria-label': 'Close', onclick: () => dlg.close() }, '×'),
+      el('h2', { id: keyId + '-t' }, 'Connect your Zernio'),
+      el('p', null, 'Zernio links your Instagram account and sends the DMs. Your dashboard stays empty until it is connected.'),
+      el('ol', { class: 'dlgsteps' },
+        el('li', null, out(ZERNIO_HOME, 'Create a Zernio account'), ' and connect your Instagram in it. The first two connected accounts are free.'),
+        el('li', null, 'Open ', out(ZERNIO_KEYS, 'your Zernio API keys page'), ', create a key and copy it.'),
+        el('li', null, 'Paste it below.')),
+      el('form', { onsubmit: async (e) => {
+        e.preventDefault();
+        const key = keyInput.value.trim();
+        if (!key) return;
+        submit.disabled = true; submit.textContent = 'Connecting…';
+        status.replaceChildren();
+        try { await connect(key, remember.checked); dlg.close(); toast('Connected to @' + S.account.username); }
+        catch (err) {
+          submit.disabled = false; submit.textContent = 'Connect Zernio';
+          status.replaceChildren(el('div', { class: 'notice error' }, err.message || String(err)));
+        }
+      } },
+        el('div', { class: 'field' }, el('label', { for: keyId }, 'Zernio API key'), keyInput),
+        el('label', { class: 'check' }, remember, el('span', null, 'Keep me connected on this device', el('small', null, 'Untick this on a shared computer.'))),
+        status,
+        el('div', { class: 'btn-row' }, submit, el('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'Not now'))),
+      el('p', { class: 'privacy' }, 'Your key is stored only in this browser and sent only to zernio.com. We never see it.'));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    keyInput.focus();
   }
 
   async function connect(key, remember) {
@@ -205,12 +170,12 @@
       const e = new Error('This key works, but no Instagram account is connected in Zernio yet. Connect Instagram in Zernio, then try again.');
       throw e;
     }
-    keep.save(key, remember);
-    S.client = client; S.accounts = accounts;
+    if (remember !== null) keep.save(key, remember); // null: it is the saved key already
+    S.client = client; S.accounts = accounts; S.offline = false;
     const saved = keep.account();
     S.account = accounts.find((a) => a._id === saved) || accounts[0];
     S.automations = null; S.posts = null;
-    go('#/');
+    render();
   }
 
   // ---------------------------------------------------------------- the words
@@ -229,40 +194,9 @@
     return S.posts;
   }
 
-  async function homeView(id = renderId) {
-    if (window.MRDash) {
-      return window.MRDash.home({ S, el, toast, go, signOut, wordRow, loadAutomations, loadPosts, keep, clip: MR.clip,
-        isCurrent: () => id === renderId, mountApp: (node) => root.replaceChildren(node) });
-    }
-    const list = el('div', { class: 'words', 'aria-busy': 'true' }, el('div', { class: 'skeleton' }), el('div', { class: 'skeleton' }));
-    const picker = S.accounts.length > 1 && el('select', { class: 'select', 'aria-label': 'Instagram account', style: 'width:auto', onchange: (e) => {
-      S.account = S.accounts.find((a) => a._id === e.target.value); keep.account(S.account._id); S.automations = null; S.posts = null; go('#/');
-    } }, S.accounts.map((a) => el('option', { value: a._id, selected: a._id === S.account._id }, '@' + a.username)));
-    shell(el('div', null,
-      el('div', { class: 'head' }, el('h2', null, 'Your words'),
-        el('div', { class: 'tools' }, picker,
-          el('button', { class: 'btn quiet small', type: 'button', onclick: async () => { S.automations = null; await homeView(); } }, 'Refresh numbers'),
-          el('a', { class: 'btn primary', href: '#/new' }, 'New word'))),
-      list), true);
-    let autos, posts;
-    try { [autos, posts] = await Promise.all([loadAutomations(true), loadPosts()]); }
-    catch (e) {
-      if (id !== renderId) return;
-      list.removeAttribute('aria-busy');
-      list.replaceChildren(el('div', { class: 'empty' }, el('h3', null, 'Could not load your words'), el('p', null, e.message),
-        el('button', { class: 'btn', type: 'button', onclick: () => homeView() }, 'Try again')));
-      return;
-    }
-    if (id !== renderId) return;
-    list.removeAttribute('aria-busy');
-    if (!autos.length) {
-      list.replaceChildren(el('div', { class: 'empty' }, el('h3', null, 'No words yet'),
-        el('p', null, 'Create a word, then end your next post with “Comment GUIDE for the link”. Everyone who comments it gets your link by DM.'),
-        el('a', { class: 'btn primary', href: '#/new' }, 'Create your first word')));
-      return;
-    }
-    const byId = new Map((posts || []).map((p) => [p.id, p]));
-    list.replaceChildren(...autos.map((a) => wordRow(a, byId.get(a.platformPostId))));
+  function homeView(id = renderId) {
+    return window.MRDash.home({ S, el, toast, go, signOut, connect: connectDialog, wordRow, loadAutomations, loadPosts, keep, clip: MR.clip,
+      isCurrent: () => id === renderId, mountApp: (node) => root.replaceChildren(node) });
   }
 
   function wordRow(a, post) {
@@ -535,33 +469,31 @@
   function render() {
     const id = ++renderId;
     const h = location.hash || '#/';
-    if (ACC.on && !ACC.email()) return accountView();
-    if (!S.client) return connectView();
-    if (h === '#/new') return editorView(null, id);
+    if (!S.client) return; // still starting
     const m = h.match(/^#\/edit\/(.+)$/);
+    if (S.offline && (h === '#/new' || m)) { history.replaceState(null, '', '#/'); homeView(id); return connectDialog(); }
+    if (h === '#/new') return editorView(null, id);
     if (m) return editorView(decodeURIComponent(m[1]), id);
     return homeView(id);
   }
   window.addEventListener('hashchange', render);
 
   async function boot() {
-    root.replaceChildren(el('p', { class: 'boot' }, 'Loading ManyReply…'));
-    try { await ACC.check(); } catch (e) { return accountView(e.message); }
-    if (ACC.on && !ACC.email()) return render();
+    try { await ACC.check(); }
+    catch (e) {
+      return root.replaceChildren(el('div', { class: 'boot' }, el('p', null, e.message), el('p', null, el('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, 'Try again'), ' ', el('a', { class: 'btn', href: '../' }, 'Home page'))));
+    }
+    if (ACC.on && !ACC.email()) return location.replace('../?signin=needed');
     if (keep.owner() !== (ACC.email() || '')) { keep.clear(); keep.owner(ACC.email() || ''); } // someone else's key on a shared browser
     const key = keep.load();
-    if (!key) return render();
+    disconnected();
+    if (!key) { render(); return connectDialog(); }
     root.replaceChildren(el('p', { class: 'boot' }, 'Connecting to Zernio…'));
     try {
-      const client = MR.createClient(key);
-      const accounts = await client.accounts();
-      if (!accounts.length) throw new Error('This key works, but no Instagram account is connected in Zernio yet.');
-      S.client = client; S.accounts = accounts;
-      S.account = accounts.find((a) => a._id === keep.account()) || accounts[0];
-      render();
+      await connect(key, null);
     } catch (e) {
       if (e.status === 401) keep.clear();
-      connectView(e.message);
+      render(); connectDialog(e.message);
     }
   }
   boot();

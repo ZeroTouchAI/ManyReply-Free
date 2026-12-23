@@ -29,7 +29,7 @@ If you already make your own posts and only want the "comment a word, get the li
 `docs/app/`. `docs/` itself is a one-page home page for it. Both are static pages, and the dashboard talks straight to
 Zernio from your browser:
 
-1. Create a ManyReply account on the page (email and password), then connect your Instagram in
+1. Sign up on the page with Google, then connect your Instagram in
    [Zernio](https://zernio.com) and create an API key.
 2. In the dashboard, paste the key, pick a post (or paste its link), type the word and the link people should get.
 3. End your post with "Comment WORD for the link". Everyone who comments it gets your link by DM, and people who don't
@@ -38,9 +38,16 @@ Zernio from your browser:
 Your key is stored only in your browser (this tab, unless you tick "keep me connected") and is sent only to zernio.com.
 The page may otherwise only talk to its own account service (`docs/api/account.js`), which never receives the key.
 
-**Accounts** need a server: deploy `docs/` as a Vercel project and connect an Upstash Redis database to it (Vercel,
-Storage). That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; nothing else is needed. The `manyreply:users` key lists who
-signed up.
+**Accounts** use Google sign-in and need a server:
+
+1. Deploy `docs/` as a Vercel project.
+2. In Vercel, **Storage**, create an Upstash Redis database and connect it to the project. That sets `KV_REST_API_URL`
+   and `KV_REST_API_TOKEN`.
+3. In [Google Cloud, Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type
+   **Web application** with the redirect address `https://YOUR-SITE/api/account`. Under **Audience**, publish the app.
+4. In Vercel, **Settings, Environment Variables**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
+
+The `manyreply:users` key in the database lists who signed up.
 
 **Publish your own copy without accounts:** set `accounts: false` in `docs/config.js`, fork this repository, then in **Settings, Pages** choose **Deploy from a branch**, branch
 `main`, folder `/docs`. Run the tests with `node --test tests/*.test.mjs`.

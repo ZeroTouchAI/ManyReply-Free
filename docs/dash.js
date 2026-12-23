@@ -65,7 +65,7 @@
         return el('section', null, el('h3', null, g[0]), el('dl', null, g[1].map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; })));
       })),
       el('p', { class: 'helpintro' }, 'Still stuck? Email ', el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply%20help' }, ACC.contact), '.'),
-      ACC.email() && el('p', { class: 'helpintro' }, 'Your account: ' + ACC.email() + '. ', el('button', { class: 'linkbtn', type: 'button', onclick: function () { close(); ACC.deleteDialog(el, ctx.signOut); } }, 'Delete account')));
+      ACC.email() && el('p', { class: 'helpintro' }, 'Your account: ' + ACC.email() + '. ', el('button', { class: 'linkbtn', type: 'button', onclick: function () { close(); ACC.deleteDialog(el, window.MRLeave); } }, 'Delete account')));
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // a click on the dimmed area closes it
     return dlg;
   }
@@ -88,8 +88,9 @@
         el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
         ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out')),
       el('div', { class: 'promo' },
-        el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, '@' + acct.username), el('span', null, 'Connected on Instagram'))),
-        picker, el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect Zernio')));
+        el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, S.offline ? 'Not connected' : '@' + acct.username), el('span', null, S.offline ? 'Connect Zernio to start' : 'Connected on Instagram'))),
+        picker, S.offline ? el('button', { class: 'dashbtn', type: 'button', onclick: ctx.connect }, 'Connect Zernio')
+          : el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect Zernio')));
     // The "More from the makers" footer lives inside the main column, so the left menu runs the full height of the page.
     var foot = FOOT && FOOT.cloneNode(true);
     return el('div', { class: 'app' }, side, el('div', { class: 'main', id: 'top' }, content, foot), help);
@@ -134,6 +135,7 @@
         ico('moon'), el('div', null, el('b', null, 'Theme'), el('span', null, th[0].toUpperCase() + th.slice(1))));
       var upd = el('button', { type: 'button', class: 'fact theme', title: 'Pull the latest numbers now', disabled: d.loading, onclick: refresh }, ico('clock'),
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
+      if (S.offline) return el('div', { class: 'facts' }, themeBtn);
       return el('div', { class: 'facts' }, themeBtn,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, '@' + acct.username),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
@@ -487,7 +489,9 @@
       paint();
       if (S.scrollTo) { var t = document.getElementById(S.scrollTo); S.scrollTo = null; if (t) t.scrollIntoView(); }
     }
-    ctx.mountApp(frame(ctx, [stripe, loader, grid], true));
+    var setup = S.offline && el('div', { class: 'setup' }, el('div', null, el('b', null, 'Connect your Zernio to switch everything on'), el('span', null, 'This is your dashboard. It fills in as soon as your Instagram is connected.')),
+      el('button', { class: 'dashbtn primary', type: 'button', onclick: ctx.connect }, 'Connect Zernio'));
+    ctx.mountApp(frame(ctx, [stripe, setup, loader, grid], true));
     showLoader();
     paint();
     refresh();

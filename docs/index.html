@@ -6,7 +6,7 @@
 <title>ManyReply DM: turn a comment into a DM</title>
 <meta name="description" content="Pick a keyword. Anyone who comments it on your Instagram post gets your link in a DM, automatically. Free, and your Zernio key never leaves your browser.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A6BFF'/%3E%3Crect x='6' y='7' width='14' height='9' rx='4.5' fill='%23FFE14D'/%3E%3Crect x='12' y='17' width='14' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="footer.css">
@@ -14,193 +14,105 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <a class="brand" href="./" aria-label="ManyReply DM home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg>
-    <span>ManyReply <b>DM</b></span>
-  </a>
-  <nav class="nav-actions" aria-label="Main">
-    <a class="btn primary small" href="app/">Open the dashboard <span aria-hidden="true">→</span></a>
-    <a class="btn ghost small" href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a>
-  </nav>
-</header>
-
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./" aria-label="ManyReply DM home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg><span>ManyReply <b>DM</b></span></a>
+  <nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#help">Help</a><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a></nav>
+  <div class="nav-actions">
+    <a class="btn ghost login" href="api/account?login">Log in</a>
+    <a class="btn primary" href="api/account?login">Create account</a>
+    <button class="btn ghost menu-btn" type="button" popovertarget="menu">Menu</button>
+  </div>
+  <nav class="menu" id="menu" popover aria-label="Menu"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#help">Help</a><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a><a href="api/account?login">Log in</a></nav>
+</div></header>
+<p class="flash" id="flash" role="alert" hidden></p>
 <main id="main">
-  <section class="hero">
+  <section class="hero wrap">
     <div class="hero-copy">
       <h1>Turn a comment <br>into a <span class="mark">DM</span></h1>
       <p class="lead">Pick a keyword. Anyone who comments that word on your Instagram post gets your link in a DM, automatically. People who don’t follow you yet are asked to follow first.</p>
       <div class="cta-row">
-        <a class="btn primary big" href="app/">Create your free account</a>
-        <a class="btn big" href="app/#/login">Log in</a>
+        <a class="btn primary big" href="api/account?login"><span class="gwrap"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a>
+        <a class="btn big" href="#how">See how it works</a>
       </div>
-      <p class="fine">Free. Your Zernio key stays in your browser. <a href="#how">See how it works</a></p>
+      <p class="fine">Free to use. Already have an account? <a href="api/account?login">Log in</a></p>
     </div>
 
-    <div class="stage" aria-hidden="true">
-      <div class="phone">
+    <div class="stage">
+      <div class="phone" role="img" aria-label="A comment with the word GUIDE is answered in public, then a direct message arrives with the link.">
         <div class="phone-top"><i class="notch"></i></div>
-        <div class="screen">
-          <div class="bar"><span class="av">y</span><b>yourhandle</b></div>
-          <div class="msgs">
-            <div class="cmt step"><span class="av gray">a</span><p><b>alex.rivera</b> <span class="mark">GUIDE</span></p></div>
-            <div class="cmt step reply"><span class="av">y</span><p><b>yourhandle</b> @alex.rivera Sent to your DMs</p></div>
-            <div class="rule step">Direct message</div>
-            <div class="bubble step">Here you go Alex! Tap the button to open it.</div>
-            <div class="pbtn step">Open the link</div>
-          </div>
+        <div class="bar"><span class="av">y</span><b>yourhandle</b></div>
+        <div class="msgs" id="chat">
+          <div class="cmt step"><span class="av gray">a</span><p><b>alex.rivera</b> <span class="mark">GUIDE</span></p></div>
+          <div class="cmt step reply"><span class="av">y</span><p><b>yourhandle</b> @alex.rivera Sent to your DMs</p></div>
+          <div class="rule step">Direct message</div>
+          <div class="bubble step gate">Almost there! This link is for followers only.</div>
+          <div class="pbtn step gate">Follow me</div>
+          <div class="pbtn step gate">I’m following</div>
+          <div class="bubble step">Here you go Alex! Tap the button to open it.</div>
+          <div class="pbtn step">Open the link</div>
+          <div class="bubble step their">That was fast, thank you!</div>
         </div>
       </div>
-      <svg class="spark" viewBox="0 0 60 60"><path d="M6 14 L36 6 M10 32 L52 32 M6 50 L36 58" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+      <svg class="spark" viewBox="0 0 60 60" aria-hidden="true"><path d="M6 14 L36 6 M10 32 L52 32 M6 50 L36 58" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+      <fieldset class="seg"><legend class="sr">Who is commenting?</legend>
+        <label><input type="radio" name="who" value="follower" checked><span>A follower</span></label>
+        <label><input type="radio" name="who" value="new"><span>Not following yet</span></label>
+      </fieldset>
     </div>
   </section>
 
-  <section class="how" id="how" aria-labelledby="how-h">
-    <h2 id="how-h">How it works</h2>
-    <ol class="steps">
-      <li>
-        <span class="num">1</span>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="6"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2"/></svg>
-        <h3>Create your account</h3>
-        <p>Then connect Zernio, the service that links your Instagram.</p>
-      </li>
-      <li class="arrow" aria-hidden="true">→</li>
-      <li>
-        <span class="num">2</span>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="5"/><circle cx="17" cy="19" r="3.5"/><path d="M8 36l11-10 8 7 6-5 9 8"/></svg>
-        <h3>Pick a post and a word</h3>
-        <p>Choose an Instagram post and a keyword, like GUIDE.</p>
-      </li>
-      <li class="arrow" aria-hidden="true">→</li>
-      <li>
-        <span class="num">3</span>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H22l-9 8v-8H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/><path d="M16 22h.01M24 22h.01M32 22h.01" stroke-width="4"/></svg>
-        <h3>End your post</h3>
-        <p>Add “Comment <span class="mark sm">WORD</span> for the link”.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="get" aria-labelledby="get-h">
-    <h2 id="get-h">What you get</h2>
-    <ul class="features">
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 8-14 16-14s15 5 16 14"/></svg>
-        <h3>Followers-only gate</h3><p>Non-followers are asked to follow first, then get the link.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H22l-9 8v-8H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/></svg>
-        <h3>Public reply</h3><p>A reply is posted under their comment, so they know to check their DMs.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V26h8v16M20 42V12h8v30M32 42V20h8v22"/></svg>
-        <h3>Link click tracking</h3><p>See comments, DMs sent, link clicks and new followers.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/></svg>
-        <h3>A delay option</h3><p>Send right away, or wait a little. You choose.</p>
-      </li>
-    </ul>
-    <p class="also"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Works on one post or on any post. Add a second button if you need one.</p>
-  </section>
-
-  <section class="get dash" aria-labelledby="dash-h">
-    <h2 id="dash-h">Inside the dashboard</h2>
-    <ul class="features dash">
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H22l-9 8v-8H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/></svg>
-        <h3>Comment words</h3><p>Set a word on a post. Anyone who comments it gets your link by DM. Pause, edit or delete words any time.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V26h8v16M20 42V12h8v30M32 42V20h8v22"/></svg>
-        <h3>Analytics</h3><p>Reach, views, likes, saves, sends and link clicks for any period, compared with the one before.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h36v24H6zM6 14l18 13 18-13"/></svg>
-        <h3>Inbox</h3><p>Read and answer your Instagram DMs in one place. Tag people and keep private notes.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h24v36l-12-8-12 8z"/></svg>
-        <h3>Saved replies</h3><p>Write the answers you send often once, then drop them into any reply.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36l12-12 8 8 16-18"/></svg>
-        <h3>Growth</h3><p>Follower history in a chart. Click any day to see what you posted around it.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8h28v32H10zM16 16h16M16 23h16M16 30h10"/></svg>
-        <h3>Posted</h3><p>Every post, newest first, with how people reacted to it.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M12 40V24h8v16M22 40V14h8v26M32 40V30h6v10"/></svg>
-        <h3>Performance by type</h3><p>Photos, carousels and reels side by side, so you can see which format works.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a18 18 0 1 0 0 36 18 18 0 0 0 0-36zM24 16a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM24 22a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
-        <h3>Follower goal</h3><p>Choose how many followers you want and by when, and see if you are on track.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h12v12H8zM28 8h12v12H28zM8 28h12v12H8zM28 28h12v12H28z"/></svg>
-        <h3>Best time to post</h3><p>A red, yellow and green grid of the days and hours your posts did best.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.5 11.5L42 19l-9 8.5 2.2 12.5L24 34l-11.2 6L15 27.5 6 19l12.5-1.5z"/></svg>
-        <h3>Top posts</h3><p>Your ten best posts by reach, and what they have in common.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8C12 8 4 24 4 24s8 16 20 16 20-16 20-16S36 8 24 8zM24 30a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/></svg>
-        <h3>Posts to learn from</h3><p>Your weakest posts, so you can spot what to do less of.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 6l-4 36M32 6l-4 36M8 18h34M6 30h34"/></svg>
-        <h3>Hashtags</h3><p>Which hashtags brought the most reach, ranked.</p>
-      </li>
-      <li>
-        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.5 11.5L42 19l-9 8.5 2.2 12.5L24 34l-11.2 6L15 27.5 6 19l12.5-1.5z"/></svg>
-        <h3>What’s working</h3><p>Your posts grouped by type, weekday, time of day and comment word.</p>
-      </li>
-    </ul>
-    <p class="also"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Plus caption length, posting rhythm, a word funnel, link clicks and words nobody used.</p>
-  </section>
-
-  <section class="band private" aria-labelledby="priv-h">
-    <svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10l16-6Z"/><rect x="17" y="21" width="14" height="11" rx="2.5" class="fill"/><path d="M20 21v-4a4 4 0 0 1 8 0v4"/></svg>
-    <div>
-      <h2 id="priv-h">Free and private</h2>
-      <p>Your account holds your email and a scrambled password, nothing else. Your Zernio key stays in your browser and is sent only to zernio.com, so we never see it, your posts or your DMs.</p>
+  <section class="how" id="how" aria-labelledby="how-h"><div class="wrap">
+    <h2 id="how-h">Set it up once. It answers for you.</h2>
+    <div class="walk">
+      <ol class="steps">
+        <li><input type="radio" name="step" id="s1" checked><label for="s1"><span class="num">1</span><span><b>Create your account</b><span>Sign up with Google. Your dashboard opens right away.</span></span></label></li>
+        <li><input type="radio" name="step" id="s2"><label for="s2"><span class="num">2</span><span><b>Connect Zernio</b><span>Paste one key. Zernio links your Instagram and sends the DMs.</span></span></label></li>
+        <li><input type="radio" name="step" id="s3"><label for="s3"><span class="num">3</span><span><b>Pick a word and a link</b><span>Choose the post, the word people comment, and what they get.</span></span></label></li>
+        <li><input type="radio" name="step" id="s4"><label for="s4"><span class="num">4</span><span><b>Say the word in your post</b><span>Every comment with your word is answered from then on.</span></span></label></li>
+        </ol>
+      <div class="scene" aria-hidden="true">
+        <div class="shot shot1"><div class="card signin"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg><b class="t">Welcome to ManyReply</b><span class="fakebtn"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</span></div></div>
+        <div class="shot shot2"><div class="card"><b class="t">Connect your Zernio</b><span class="lbl">Zernio API key</span><span class="in dots">••••••••••••••••••</span><span class="fakebtn blue">Connect Zernio</span><span class="okline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>Connected to @yourhandle</span></div></div>
+        <div class="shot shot3"><div class="card"><b class="t">New word</b><span class="lbl">When someone comments</span><span class="in"><span class="mark">GUIDE</span></span><span class="lbl">Send them this link</span><span class="in">yoursite.com/free-guide</span><span class="tog"><i></i>Ask them to follow first</span></div></div>
+        <div class="shot shot4"><div class="card post"><div class="pic">5 habits that doubled my mornings</div><p><b>yourhandle</b> Comment <span class="mark">GUIDE</span> and I’ll send you the full list.</p><dl><div><dt>comments</dt><dd>48</dd></div><div><dt>DMs sent</dt><dd>48</dd></div><div><dt>link clicks</dt><dd>31</dd></div></dl></div></div>
+      </div>
     </div>
+  </div></section>
+
+  <section class="features wrap" id="features" aria-labelledby="feat-h">
+    <h2 id="feat-h">One dashboard for all of it</h2>
+    <div class="bento">
+      <article class="f words"><div><h3>Comment words</h3><p>One word per post, or one for any post. Pause, edit or delete a word whenever you like.</p></div>
+        <div class="viz rows" aria-hidden="true">
+          <div><span class="mark">GUIDE</span><span>48 comments</span><span>31 clicks</span><i class="on"></i></div>
+          <div><span class="mark">MENU</span><span>112 comments</span><span>87 clicks</span><i class="on"></i></div>
+          <div><span class="mark">TOUR</span><span>26 comments</span><span>19 clicks</span><i></i></div>
+        </div></article>
+      <article class="f inbox"><div><h3>Inbox</h3><p>Read and answer your DMs in one place, with saved replies, tags and private notes.</p></div>
+        <div class="viz talk" aria-hidden="true"><span class="in-b">Is this still available?</span><span class="out-b">It is! Here’s the link.</span></div></article>
+      <article class="f growth"><div><h3>Growth</h3><p>Your followers over time. Click a day to see what you posted.</p></div>
+        <svg class="viz line" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="M0 98 C40 94 60 82 95 80 S150 66 180 58 S250 40 275 24 S310 12 320 10 V120 H0Z"/><path class="stroke" d="M0 98 C40 94 60 82 95 80 S150 66 180 58 S250 40 275 24 S310 12 320 10"/></svg></article>
+      <article class="f time"><div><h3>Best time to post</h3><p>See which days and hours your posts reach the most people.</p></div>
+        <div class="viz heat" aria-hidden="true"><i class="d">Mon</i><i class="h1"></i><i class="h1"></i><i class="h2"></i><i class="h2"></i><i class="d">Tue</i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="d">Wed</i><i class="h2"></i><i class="h2"></i><i class="h4"></i><i class="h3"></i><i class="d">Thu</i><i class="h1"></i><i class="h3"></i><i class="h5"></i><i class="h3"></i><i class="d">Fri</i><i class="h1"></i><i class="h2"></i><i class="h4"></i><i class="h2"></i><i class="d">Sat</i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i class="d">Sun</i><i class="h1"></i><i class="h2"></i><i class="h2"></i><i class="h1"></i></div></article>
+    </div>
+    <div class="also"><h3>Also in your dashboard</h3>
+      <ul><li>Reach, views, likes and saves</li><li>Link click tracking</li><li>Top posts</li><li>Posts to learn from</li><li>Performance by post type</li><li>Hashtag ranking</li><li>Follower goal</li><li>Caption length</li><li>Posting rhythm</li></ul></div>
   </section>
 
-  <section class="band cost" aria-labelledby="cost-h">
-    <svg class="ico big" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M24 22v13M24 15h.01" stroke-width="4"/></svg>
-    <div>
-      <h2 id="cost-h">Honest cost</h2>
-      <p>ManyReply DM is <b>free</b>. <b>Zernio</b> is a separate service with its own pricing. Its first two connected accounts are free; check their pricing page for the details.</p>
-      <p><a class="link" href="https://zernio.com" rel="noopener">Create a Zernio account</a> · <a class="link" href="https://zernio.com/dashboard/api-keys" rel="noopener">Get your Zernio API key</a></p>
+  <section class="pricing" id="pricing" aria-labelledby="cost-h"><div class="wrap">
+    <h2 id="cost-h">Free, with nothing hidden</h2>
+    <div class="cost">
+      <div><b class="price">$0</b><h3>ManyReply</h3><p>Every feature, for as long as you use it.</p></div>
+      <div><b class="price">2 free</b><h3>Zernio accounts</h3><p>Zernio is the separate service that connects Instagram. Your first two connected accounts are free, then its own prices apply. <a href="https://zernio.com" target="_blank" rel="noopener">See Zernio’s pricing</a></p></div>
+      <div><b class="price">Private</b><h3>Your data</h3><p>We keep your email and sign-up date. Your Zernio key, posts and DMs never reach us. <a href="privacy.html">Privacy</a></p></div>
     </div>
-  </section>
+  </div></section>
 
-  <section class="faq" aria-labelledby="faq-h">
-    <h2 id="faq-h">Questions</h2>
-    <details><summary>Is it really free?</summary><p>Yes, ManyReply is free. Zernio, the service that connects to Instagram, is separate and has its own pricing; its first two connected accounts are free.</p></details>
-    <details><summary>Where does my API key go?</summary><p>It stays in your browser (this tab, unless you tick “keep me connected on this device”) and is sent only to zernio.com. It is never sent to us or saved to your ManyReply account.</p></details>
-    <details><summary>Why do I need an account?</summary><p>It opens your dashboard. Sign up with an email and a password, and delete the account any time from Help in the dashboard.</p></details>
-    <details><summary>Do I have to ask people to follow first?</summary><p>No. It’s one switch. Leave it on and non-followers are asked to follow before they get the link; turn it off and everyone gets the link right away.</p></details>
-    <details><summary>What if I don’t have a Zernio account?</summary><p>Create one at zernio.com, connect your Instagram business or creator account, and make an API key. The dashboard walks you through it.</p></details>
-    <details><summary>Does it work on Reels?</summary><p>You can paste a Reel link or pick it from your recent posts. We haven’t tested Reels yet, so try one first; “Any post” is the fallback.</p></details>
-    <details><summary>Is it affiliated with Instagram or Meta?</summary><p>No. ManyReply DM is an independent tool built on Zernio. It is not affiliated with or endorsed by Instagram, Meta or Zernio.</p></details>
-  </section>
-
-  <section class="final" aria-labelledby="final-h">
-    <div>
-      <h2 id="final-h">Ready to get started?</h2>
-      <p>Create an account, connect Zernio and set up your first keyword.</p>
-    </div>
-    <div class="final-actions">
-      <a class="btn primary big" href="app/">Create your free account</a>
-      <a class="link light" href="app/#/login">Log in</a>
-    </div>
-  </section>
+  <section class="final" aria-labelledby="final-h"><div class="wrap">
+    <h2 id="final-h">What’s your word?</h2>
+    <div><p>Sign up, connect Zernio, and put it on your next post.</p>
+    <div class="cta-row"><a class="btn dark big" href="api/account?login"><span class="gwrap"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a><a class="btn clear big" href="#help">I have a question</a></div></div>
+  </div></section>
 </main>
 
 <footer class="site-foot">
@@ -214,9 +126,24 @@
     <a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless UGC</b><span>Upload a product photo and get scroll-stopping UGC-style ad images made from your brand.</span></a>
     <a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Higgsview</b><span>A free AI video and image studio with the top models at raw prices, no subscription.</span></a>
   </div>
-  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 1.6.0</span></p>
+  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 2.0.0</span></p>
   <p class="legal">Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</p>
 </footer>
+<dialog class="help" id="helpdlg" aria-labelledby="help-h">
+  <div class="help-top"><h2 id="help-h">Help</h2><button class="x" type="button" aria-label="Close help">×</button></div>
+  <h3>Getting started</h3>
+  <details name="faq"><summary>Is it really free?</summary><p>Yes, ManyReply is free. Zernio, the service that connects to Instagram, is separate and has its own pricing. Its first two connected accounts are free.</p></details>
+  <details name="faq"><summary>Why do I need an account?</summary><p>It opens your dashboard. You sign up with Google, so there is no new password to remember. You can delete the account any time from Help in the dashboard.</p></details>
+  <details name="faq"><summary>What is Zernio, and what if I don’t have it?</summary><p>Zernio links your Instagram account and sends the DMs. Create an account at <a href="https://zernio.com" target="_blank" rel="noopener">zernio.com</a>, connect your Instagram business or creator account, then <a href="https://zernio.com/dashboard/api-keys" target="_blank" rel="noopener">make an API key</a> and paste it into your dashboard.</p></details>
+  <h3>Using it</h3>
+  <details name="faq"><summary>Do people have to follow me first?</summary><p>That’s up to you. Leave the switch on and people who don’t follow you are asked to follow before they get the link. Turn it off and everyone gets the link right away.</p></details>
+  <details name="faq"><summary>Can I delay the DM?</summary><p>Yes. Send it right away, or wait a little.</p></details>
+  <details name="faq"><summary>Does it work on Reels?</summary><p>You can paste a Reel link or pick it from your recent posts. We haven’t tested Reels yet, so try one first. Setting the word for any post is the fallback.</p></details>
+  <h3>Privacy</h3>
+  <details name="faq"><summary>Where does my Zernio key go?</summary><p>It stays in your browser and is sent only to zernio.com. It is never sent to us or saved to your ManyReply account.</p></details>
+  <details name="faq"><summary>Is it affiliated with Instagram or Meta?</summary><p>No. ManyReply DM is an independent tool built on Zernio. It is not affiliated with or endorsed by Instagram, Meta or Zernio.</p></details>
+  <p class="ask">Didn’t find it? <a href="mailto:info@zerotouchai.com?subject=ManyReply%20help">Email info@zerotouchai.com</a></p>
+</dialog>
 
 <script src="config.js"></script>
 <script src="home.js"></script>

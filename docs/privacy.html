@@ -6,7 +6,7 @@
 <title>Privacy | ManyReply</title>
 <meta name="description" content="Pick a keyword. Anyone who comments it on your Instagram post gets your link in a DM, automatically. Free, and your Zernio key never leaves your browser.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A6BFF'/%3E%3Crect x='6' y='7' width='14' height='9' rx='4.5' fill='%23FFE14D'/%3E%3Crect x='12' y='17' width='14' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="footer.css">
@@ -14,25 +14,24 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <a class="brand" href="./" aria-label="ManyReply DM home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg>
-    <span>ManyReply <b>DM</b></span>
-  </a>
-  <nav class="nav-actions" aria-label="Main">
-    <a class="btn primary small" href="app/">Open the dashboard <span aria-hidden="true">→</span></a>
-    <a class="btn ghost small" href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a>
-  </nav>
-</header>
-
-<main id="main" class="legal-page">
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./" aria-label="ManyReply DM home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg><span>ManyReply <b>DM</b></span></a>
+  <nav class="links" aria-label="Main"><a href="./#how">How it works</a><a href="./#features">Features</a><a href="./#pricing">Pricing</a><a href="./#help">Help</a><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a></nav>
+  <div class="nav-actions">
+    <a class="btn ghost login" href="api/account?login">Log in</a>
+    <a class="btn primary" href="api/account?login">Create account</a>
+    <button class="btn ghost menu-btn" type="button" popovertarget="menu">Menu</button>
+  </div>
+  <nav class="menu" id="menu" popover aria-label="Menu"><a href="./#how">How it works</a><a href="./#features">Features</a><a href="./#pricing">Pricing</a><a href="./#help">Help</a><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a><a href="api/account?login">Log in</a></nav>
+</div></header>
+<main id="main" class="legal-page wrap">
   <h1>Privacy</h1>
   <h2>What we keep</h2>
-  <p>Your email address, a scrambled version of your password that we cannot read, and the date you signed up. For 15 minutes we also count sign-in tries, using a scrambled form of your IP address, to stop password guessing.</p>
+  <p>When you sign in with Google, we receive your email address and your Google account number, and we keep them with the date you signed up. We never see your Google password, and we have no access to your Gmail, contacts or files.</p>
   <h2>What we never receive</h2>
   <p>Your Zernio API key, your Instagram posts, your messages and your numbers. Your browser gets those straight from Zernio. Your tags, notes, saved replies and goal are stored in your browser only.</p>
   <h2>Cookies</h2>
-  <p>One cookie keeps you logged in for 30 days. There are no ads and no tracking cookies.</p>
+  <p>One cookie keeps you logged in for 30 days, and one lasts up to 10 minutes while you sign in. There are no ads and no tracking cookies.</p>
   <h2>Who stores it</h2>
   <p>The site runs on Vercel and the account list is kept in an Upstash database. We do not sell or share it.</p>
   <h2>Deleting your account</h2>
@@ -52,8 +51,10 @@
     <a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless UGC</b><span>Upload a product photo and get scroll-stopping UGC-style ad images made from your brand.</span></a>
     <a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Higgsview</b><span>A free AI video and image studio with the top models at raw prices, no subscription.</span></a>
   </div>
-  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 1.6.0</span></p>
+  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 2.0.0</span></p>
   <p class="legal">Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</p>
 </footer>
+<script src="config.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
