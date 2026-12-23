@@ -1,0 +1,10 @@
+[
+  { "id": "joby", "name": "Joby", "url": "https://job-application-system-wine.vercel.app/", "about": "Finds new jobs for you every night. Swipe on the ones you like, then get help with your resume and track every application." },
+  { "id": "vlogme", "name": "VlogMe", "url": "https://vlogme.vercel.app/", "about": "Add your photos and clips, share a few ideas, and get a finished video for YouTube, Instagram, Facebook or X." },
+  { "id": "carinly", "name": "Carinly", "url": "https://carinly.com/", "about": "Stay close in a long-distance relationship: private chat, two clocks, visit planning and shared moments." },
+  { "id": "effortlesssocialmedia", "name": "Effortless Social Media", "url": "https://effortlesssocialmedia.zerotouchai.com/", "about": "Finds news in your field, turns it into branded posts, and publishes the ones you approve." },
+  { "id": "effortlesscoldcalling", "name": "Effortless Cold Calling", "url": "https://effortlesscoldcalling.zerotouchai.com/", "about": "An AI voice agent that calls your leads, books callbacks and emails you every result." },
+  { "id": "effortlessugc", "name": "Effortless UGC", "url": "https://effortlessugc.netlify.app/", "about": "Upload a product photo and get scroll-stopping UGC-style ad images made from your brand." },
+  { "id": "manyreply", "name": "ManyReply", "url": "https://manyreply-free-docs.vercel.app/", "about": "Anyone who comments your keyword on Instagram gets your link in a DM, automatically." },
+  { "id": "higgsview", "name": "Higgsview", "url": "https://higgsview.vercel.app/", "about": "A free AI video and image studio with the top models at raw prices, no subscription." }
+]

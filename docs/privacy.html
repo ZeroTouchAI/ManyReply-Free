@@ -6,7 +6,7 @@
 <title>Privacy | ManyReply</title>
 <meta name="description" content="Pick a keyword. Anyone who comments it on your Instagram post gets your link in a DM, automatically. Free, and your Zernio key never leaves your browser.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A6BFF'/%3E%3Crect x='6' y='7' width='14' height='9' rx='4.5' fill='%23FFE14D'/%3E%3Crect x='12' y='17' width='14' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="footer.css">
@@ -41,20 +41,11 @@
 </main>
 
 <footer class="site-foot">
-  <p class="powered">Powered by <a href="https://zerotouchai.com" target="_blank" rel="noopener">ZeroTouchAI.com</a></p>
-  <h2 class="makers-title">More from the makers</h2>
-  <div class="makers-grid">
-    <a href="https://job-application-system-wine.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Joby</b><span>Finds jobs that fit your resume, writes tailored applications and tracks every reply.</span></a>
-    <a href="https://carinly.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Carinly</b><span>Stay close in a long-distance relationship: private chat, two clocks, visit planning and shared moments.</span></a>
-    <a href="https://effortlesssocialmedia.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Social Media</b><span>Finds news in your field, writes posts for every platform and publishes them once you approve.</span></a>
-    <a href="https://effortlesscoldcalling.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Cold Calling</b><span>An AI voice agent that calls your leads, books callbacks and emails you every result.</span></a>
-    <a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless UGC</b><span>Upload a product photo and get scroll-stopping UGC-style ad images made from your brand.</span></a>
-    <a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Higgsview</b><span>A free AI video and image studio with the top models at raw prices, no subscription.</span></a>
-  </div>
-  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 2.0.0</span></p>
-  <p class="legal">Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</p>
+  <div id="zt-makers"></div>
+  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a><a href="privacy.html">Privacy</a><span>Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</span></p>
 </footer>
 <script src="config.js"></script>
+<script src="footer.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

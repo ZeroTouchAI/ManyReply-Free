@@ -92,7 +92,7 @@
         picker, S.offline ? el('button', { class: 'dashbtn', type: 'button', onclick: ctx.connect }, 'Connect Zernio')
           : el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect Zernio')));
     // The "More from the makers" footer lives inside the main column, so the left menu runs the full height of the page.
-    var foot = FOOT && FOOT.cloneNode(true);
+    var foot = FOOT; // moved, not copied, so the project list that arrives later still lands in it
     return el('div', { class: 'app' }, side, el('div', { class: 'main', id: 'top' }, content, foot), help);
   }
 
@@ -135,7 +135,7 @@
         ico('moon'), el('div', null, el('b', null, 'Theme'), el('span', null, th[0].toUpperCase() + th.slice(1))));
       var upd = el('button', { type: 'button', class: 'fact theme', title: 'Pull the latest numbers now', disabled: d.loading, onclick: refresh }, ico('clock'),
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
-      if (S.offline) return el('div', { class: 'facts' }, themeBtn);
+      if (S.offline) return el('div', { class: 'facts solo' }, themeBtn); // nothing to show yet: just the theme button, in the corner
       return el('div', { class: 'facts' }, themeBtn,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, '@' + acct.username),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),

@@ -6,7 +6,7 @@
 <title>ManyReply DM: turn a comment into a DM</title>
 <meta name="description" content="Pick a keyword. Anyone who comments it on your Instagram post gets your link in a DM, automatically. Free, and your Zernio key never leaves your browser.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A6BFF'/%3E%3Crect x='6' y='7' width='14' height='9' rx='4.5' fill='%23FFE14D'/%3E%3Crect x='12' y='17' width='14' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="footer.css">
@@ -31,7 +31,7 @@
       <h1>Turn a comment <br>into a <span class="mark">DM</span></h1>
       <p class="lead">Pick a keyword. Anyone who comments that word on your Instagram post gets your link in a DM, automatically. People who don’t follow you yet are asked to follow first.</p>
       <div class="cta-row">
-        <a class="btn primary big" href="api/account?login"><span class="gwrap"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a>
+        <a class="btn primary big" href="api/account?login"><span class="gwrap"><svg class="gicon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a>
         <a class="btn big" href="#how">See how it works</a>
       </div>
       <p class="fine">Free to use. Already have an account? <a href="api/account?login">Log in</a></p>
@@ -71,7 +71,7 @@
         <li><input type="radio" name="step" id="s4"><label for="s4"><span class="num">4</span><span><b>Say the word in your post</b><span>Every comment with your word is answered from then on.</span></span></label></li>
         </ol>
       <div class="scene" aria-hidden="true">
-        <div class="shot shot1"><div class="card signin"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg><b class="t">Welcome to ManyReply</b><span class="fakebtn"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</span></div></div>
+        <div class="shot shot1"><div class="card signin"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1A6BFF"/><rect x="6" y="7" width="14" height="9" rx="4.5" fill="#FFE14D"/><rect x="12" y="17" width="14" height="8" rx="4" fill="#fff"/></svg><b class="t">Welcome to ManyReply</b><span class="fakebtn"><svg class="gicon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</span></div></div>
         <div class="shot shot2"><div class="card"><b class="t">Connect your Zernio</b><span class="lbl">Zernio API key</span><span class="in dots">••••••••••••••••••</span><span class="fakebtn blue">Connect Zernio</span><span class="okline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>Connected to @yourhandle</span></div></div>
         <div class="shot shot3"><div class="card"><b class="t">New word</b><span class="lbl">When someone comments</span><span class="in"><span class="mark">GUIDE</span></span><span class="lbl">Send them this link</span><span class="in">yoursite.com/free-guide</span><span class="tog"><i></i>Ask them to follow first</span></div></div>
         <div class="shot shot4"><div class="card post"><div class="pic">5 habits that doubled my mornings</div><p><b>yourhandle</b> Comment <span class="mark">GUIDE</span> and I’ll send you the full list.</p><dl><div><dt>comments</dt><dd>48</dd></div><div><dt>DMs sent</dt><dd>48</dd></div><div><dt>link clicks</dt><dd>31</dd></div></dl></div></div>
@@ -111,23 +111,13 @@
   <section class="final" aria-labelledby="final-h"><div class="wrap">
     <h2 id="final-h">What’s your word?</h2>
     <div><p>Sign up, connect Zernio, and put it on your next post.</p>
-    <div class="cta-row"><a class="btn dark big" href="api/account?login"><span class="gwrap"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a><a class="btn clear big" href="#help">I have a question</a></div></div>
+    <div class="cta-row"><a class="btn dark big" href="api/account?login"><span class="gwrap"><svg class="gicon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Sign up with Google</a><a class="btn clear big" href="#help">I have a question</a></div></div>
   </div></section>
 </main>
 
 <footer class="site-foot">
-  <p class="powered">Powered by <a href="https://zerotouchai.com" target="_blank" rel="noopener">ZeroTouchAI.com</a></p>
-  <h2 class="makers-title">More from the makers</h2>
-  <div class="makers-grid">
-    <a href="https://job-application-system-wine.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Joby</b><span>Finds jobs that fit your resume, writes tailored applications and tracks every reply.</span></a>
-    <a href="https://carinly.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Carinly</b><span>Stay close in a long-distance relationship: private chat, two clocks, visit planning and shared moments.</span></a>
-    <a href="https://effortlesssocialmedia.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Social Media</b><span>Finds news in your field, writes posts for every platform and publishes them once you approve.</span></a>
-    <a href="https://effortlesscoldcalling.zerotouchai.com/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless Cold Calling</b><span>An AI voice agent that calls your leads, books callbacks and emails you every result.</span></a>
-    <a href="https://effortlessugc.netlify.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Effortless UGC</b><span>Upload a product photo and get scroll-stopping UGC-style ad images made from your brand.</span></a>
-    <a href="https://higgsview.vercel.app/?utm_source=manyreply&amp;utm_medium=referral" target="_blank" rel="noopener"><b>Higgsview</b><span>A free AI video and image studio with the top models at raw prices, no subscription.</span></a>
-  </div>
-  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us: info@zerotouchai.com</a><a href="privacy.html">Privacy</a><span>Version 2.0.0</span></p>
-  <p class="legal">Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</p>
+  <div id="zt-makers"></div>
+  <p class="legal"><a href="mailto:info@zerotouchai.com?subject=ManyReply">Contact us</a><a href="privacy.html">Privacy</a><span>Built on Zernio. Not affiliated with Instagram, Meta or Zernio.</span></p>
 </footer>
 <dialog class="help" id="helpdlg" aria-labelledby="help-h">
   <div class="help-top"><h2 id="help-h">Help</h2><button class="x" type="button" aria-label="Close help">×</button></div>
@@ -146,6 +136,7 @@
 </dialog>
 
 <script src="config.js"></script>
+<script src="footer.js"></script>
 <script src="home.js"></script>
 </body>
 </html>
