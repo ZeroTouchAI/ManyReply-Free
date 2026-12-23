@@ -1,18 +1,20 @@
 /* The dark band the shared footer sits on, and our own line under it. */
-.site-foot { padding: 2.2rem 1.25rem; background: #0B0A1C; }
-.site-foot .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.3rem; margin: 1.4rem 0 0; color: #9d97be; font-size: 12px; text-align: center; }
+.site-foot { padding: 1.6rem 1.25rem; background: #0B0A1C; }
+.site-foot .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.3rem; margin: 0.9rem 0 0; color: #9d97be; font-size: 12px; text-align: center; }
 .site-foot .legal a { color: inherit; }
 .site-foot :focus-visible { outline-color: #fff; }
-.app .main > .site-foot { margin-top: 3rem; padding: 2.2rem 1.25rem; border-radius: 16px; }
+.app .main > .site-foot { margin-top: 3rem; padding: 1.6rem 1.25rem; border-radius: 16px; }
 
 /* Copied from https://github.com/ZeroTouchAI/More-from-the-makers (more-from-makers.html). Change it there first. */
-#zt-makers{text-align:center;color:#6b6489;font-size:12px;font-family:inherit}
-#zt-makers a{color:#7c72aa;text-decoration:none}
+#zt-makers{text-align:center;color:#6b6489;font-size:12px}
+#zt-makers a{color:#7c72aa;font-weight:600;text-decoration:none}
 #zt-makers .v{margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);font-size:11px}
-#zt-makers .t{margin:16px 0 10px;font-weight:600;color:#9d97be}
-#zt-makers .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px;max-width:960px;margin:0 auto;text-align:left}
-#zt-makers .g a{color:inherit;line-height:1.4;display:block}
-#zt-makers .g b{display:block;color:#9d97be;text-decoration:underline;text-underline-offset:2px}
-#zt-makers .g span{display:block;font-size:11px;opacity:.85}
-@media(max-width:700px){#zt-makers .g{grid-template-columns:1fr}}
-#zt-makers .z{font-weight:600}
+#zt-makers button{background:none;border:0;padding:0;margin-left:16px;cursor:pointer;color:#7c72aa;font-size:12px;font-weight:600;font-family:inherit}
+#zt-makers-list{position:fixed;left:16px;right:16px;z-index:1000;box-sizing:border-box;max-width:980px;overflow-y:auto;margin:0 auto;padding:16px 18px;border-radius:14px;background:rgba(8,9,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);color:#a7a1c8;font-size:12px;text-align:left}
+#zt-makers-list[hidden]{display:none}
+#zt-makers-list .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff;font-weight:700}
+#zt-makers-list button{background:none;border:0;padding:0;cursor:pointer;color:#fff;font-size:16px}
+#zt-makers-list .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 22px}
+#zt-makers-list .g a{color:inherit;line-height:1.4;display:block;text-decoration:none}
+#zt-makers-list .g b{display:block;color:#9d97be;text-decoration:underline;text-underline-offset:2px}
+#zt-makers-list .g span{display:block;font-size:11px;opacity:.85}
