@@ -470,6 +470,7 @@
     if (!S.client) return; // still starting
     const m = h.match(/^#\/edit\/(.+)$/);
     if (S.offline && (h === '#/new' || m)) { history.replaceState(null, '', '#/'); homeView(id); return connectDialog(); }
+    if (h === '#/auto-reply') return window.MRAutoReply({ S, el, shell, toast, connect: connectDialog, loadAutomations, isCurrent: () => id === renderId });
     if (h === '#/new') return editorView(null, id);
     if (m) return editorView(decodeURIComponent(m[1]), id);
     return homeView(id);

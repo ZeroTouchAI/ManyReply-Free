@@ -318,3 +318,19 @@ body:has(.app)>.site-foot{display:none}
 .app .topbar:has(.solo){justify-content:flex-end}
 .app .facts.solo{width:auto}
 .app .facts.solo .fact{flex:none;border:0}
+
+/* Auto reply page */
+.ar-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem}
+.ar-head>div:first-child{flex:1 1 320px}
+.ar-do{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.ar-label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.2rem .8rem;font-weight:600;font-size:.95rem}
+.ar-presets{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.ar-choices{display:grid;gap:.6rem;margin:1.1rem 0 .8rem}
+.app details.ar-choice{border:1px solid var(--line);border-radius:var(--r-ctl);padding:.4rem 1rem .6rem;margin:0}
+.app .ar-tabs{display:flex;flex-wrap:nowrap;gap:.2rem;justify-content:center;margin:0 auto .8rem;width:fit-content;max-width:100%}
+.app .ar-tabs .tab{padding:.35rem .65rem;font-size:.82rem;white-space:nowrap;border-color:transparent}
+.ar-people{margin-top:.6rem}
+.ar-chat{max-height:min(62vh,560px);overflow-y:auto}
+.ar-taps{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-end}
+.ar-taps span{border:1px solid var(--accent);color:var(--accent-strong);border-radius:999px;padding:.2rem .6rem;font-size:.78rem;font-weight:600}
+.app .ar-people td{vertical-align:top;overflow-wrap:anywhere;min-width:84px}

@@ -30,6 +30,7 @@
       ['Comment words', 'Every word you have set up, with how many comments it got, DMs it sent and link clicks. Pause, edit or delete a word here. A post can have one live word.'],
       ['Analytics', 'The headline numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. The 1 year view has nothing to compare with.']]],
     ['Messages', [
+      ['Auto Reply', 'Answers new DMs for you. It thanks a follower the first time they write, asks what people want, answers, collects their details, reminds them if they go quiet and then hands the chat to you. You write every message, and nothing runs until you press Switch on.'],
       ['Inbox', 'Read and answer your Instagram DMs. Open a conversation to see it, write a reply and press Send. If the person last wrote over 24 hours ago, Instagram only allows a reply sent as a “human agent” message, and the dashboard sends it that way (up to 7 days).'],
       ['Tags and notes', 'In a conversation you can tag the person (for example hot-lead) and keep a private note. Use the tag buttons above the list to filter your inbox.'],
       ['Saved replies', 'Write messages you send often once, then insert them into a reply from the drop-down in the inbox.']]],
@@ -83,8 +84,8 @@
     var side = el('aside', { class: 'side' },
       el('a', { class: 'brand', href: '#/' }, svgNode(LOGO), el('span', null, 'Many', el('b', null, 'Reply')), el('small', null, 'DM')),
       el('nav', { 'aria-label': 'Sections' }, NAV.map(function (n, i) {
-        return el('a', { href: '#/', class: i === 0 ? 'on' : null, onclick: function (e) { e.preventDefault(); go(n[0]); } }, ico(n[1]), n[2]);
-      }), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'Help'),
+        return el('a', { href: '#/', class: i === 0 && onHome ? 'on' : null, onclick: function (e) { e.preventDefault(); go(n[0]); } }, ico(n[1]), n[2]);
+      }), el('a', { href: '#/auto-reply', class: location.hash === '#/auto-reply' ? 'on' : null }, ico('send'), 'Auto Reply'), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'Help'),
         el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
         ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out')),
       el('div', { class: 'promo' },
