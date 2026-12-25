@@ -18,7 +18,7 @@
 
   var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
-  var NAV = [['top', 'home', 'Dashboard'], ['words', 'chat', 'Comment Words'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['posts', 'file', 'Posted'], ['perf', 'bars', 'Performance by Type'], ['goal', 'star', 'Goal'], ['when', 'clock', 'Best Time to Post'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['captions', 'file', 'Caption Length'], ['rhythm', 'trend', 'Posting Rhythm'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used']];
+  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['captions', 'file', 'Caption Length'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
 
   // ------------------------------------------------------------------ the frame: sidebar (brand, sections, your account) + main
   // ------------------------------------------------------------------ Help: what every part does, in plain words
@@ -349,10 +349,9 @@
       else if (!d.autos.length) body = el('div', { class: 'empty' }, 'No words yet. Create a word, then end your next post with “Comment GUIDE for the link”. Everyone who comments it gets your link by DM.');
       else {
         var by = new Map((d.picks || []).map(function (p) { return [p.id, p]; }));
-        body = el('div', null, el('div', { class: 'wordchips' }, d.autos.map(function (a) { return (a.keywords && a.keywords.length ? a.keywords : ['(any comment)']).map(function (k) { return el('span', { class: 'word' }, k); }); })),
-          el('div', { class: 'words wlist' }, d.autos.map(function (a) { return ctx.wordRow(a, by.get(a.platformPostId)); })));
+        body = el('div', null, el('div', { class: 'words wlist' }, d.autos.map(function (a) { return ctx.wordRow(a, by.get(a.platformPostId)); })));
       }
-      return card('words', 'chat', 'Comment words', 'Pause, edit or delete a word. A post can have one live word.', el('a', { class: 'dashbtn primary', href: '#/new' }, 'New word'), body);
+      return card('words', 'chat', 'Comment words', 'Make a word and connect it to a link: people who comment it get the link by DM. Pause, edit or delete the ones you have. A post can have one live word.', el('a', { class: 'dashbtn primary', href: '#/new' }, 'New word'), body);
     }
 
     // ---- Worst posts, Best time to post, Caption length, Hashtags, Posting rhythm (all worked out from the posts above)
@@ -362,6 +361,11 @@
       return card(id, icon, title, sub, null, make());
     }
     var empty = function (t) { return el('div', { class: 'empty' }, t); };
+    function repositoryCard() {
+      var words = [...new Set((d.autos || []).flatMap(function (a) { return a.keywords || []; }))].sort();
+      return card('repository', 'file', 'Word repository', 'Every comment word you have now, so you never use one twice.', null,
+        !d.autos ? el('div', { class: 'skeleton' }) : !words.length ? empty('No words yet.') : el('div', { class: 'wordchips' }, words.map(function (k) { return el('span', { class: 'word' }, k); })));
+    }
     function worstCard() {
       return guard('worst', 'eye', 'Posts to learn from', 'Your 5 lowest-reach posts of the last 60 days (at least 3 days old). Look for what they share and do less of it.', function () {
         var w = A.worstPosts(posts(), now(), 60, 5);
@@ -484,8 +488,8 @@
       var kids = d.loading ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), el('div', null, el('b', null, 'Loading your data'), el('span', null, 'Fetching your posts, followers and words from Zernio. This usually takes a few seconds.')), el('i', { class: 'bar', 'aria-hidden': 'true' })] : [];
       loader.replaceChildren.apply(loader, kids);
     }
-    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(wordsCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), growthCard(), postedCard(), perfCard(), goalCard(), timeCard(), topCard(), worstCard(), tagsCard(), workingCard(),
-        captionCard(), rhythmCard(), funnelCard(), linksCard(), unusedCard()); }
+    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
+        timeCard(), tagsCard(), captionCard(), workingCard(), wordsCard(), funnelCard(), linksCard(), unusedCard(), repositoryCard()); }
     async function refresh() {
       d.loading = true; showLoader(); stripe.replaceChildren(facts());
       var res = await Promise.all([A.load(call, acct), ctx.loadAutomations(true).catch(function (e) { return e; }), ctx.loadPosts()]);

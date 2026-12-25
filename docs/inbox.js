@@ -162,9 +162,9 @@
       var shown = filterConvos(st.convos, contacts, st.tag, false).filter(function (c) { return c === st.sel || ((!st.unread || c.unreadCount > 0) && (!st.waiting || c.waiting)); });
       var chip = function (label, on, pick) { return el('button', { type: 'button', class: 'dashbtn' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: function () { pick(); draw(); } }, label); };
       var chips = el('div', { class: 'ibfilter' },
+        chip('All', !st.tag && !st.unread && !st.waiting, function () { st.tag = ''; st.unread = false; st.waiting = false; }),
         chip('Unread ' + unread(), st.unread, function () { st.unread = !st.unread; st.waiting = false; }),
         chip('Needs reply ' + waiting(), st.waiting, function () { st.waiting = !st.waiting; st.unread = false; }),
-        chip('All', !st.tag && !st.unread && !st.waiting, function () { st.tag = ''; st.unread = false; st.waiting = false; }),
         tags.map(function (t) { return el('button', { type: 'button', class: 'dashbtn' + (st.tag === t.tag ? ' on' : ''), onclick: function () { st.tag = st.tag === t.tag ? '' : t.tag; draw(); } }, '#' + t.tag + ' ' + t.n); }));
       var list = !shown.length ? el('div', { class: 'empty' }, st.convos.length ? (st.unread && !st.tag ? 'Nothing unread. You have opened every message.' : 'No conversation matches that filter.') : 'No conversations yet. Messages people send you will show here.') :
         el('ul', { class: 'convos' }, shown.map(function (c) {

@@ -43,7 +43,18 @@
 @media (max-width:760px){.app .inbox{grid-template-columns:1fr}.app .convos{max-height:240px}}
 .app .ibrow .select{max-width:240px}
 @keyframes sheen{to{background-position:-200% 0}}
-.app #inbox,.app #replies{margin-bottom:18px}
 .app a.dashbtn.primary{color:var(--on-accent)}
 .app .ibrow .select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .ibtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:12px 18px;border-radius:12px;background:var(--fg);color:var(--surface);font:600 14px/1.4 var(--body)}
+.app .meter{height:12px;border-radius:99px;background:var(--raise);overflow:hidden;margin:0 0 12px}
+.app .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-strong,var(--accent)))}
+.app .goalform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:12px}
+.app .goalform label{display:flex;flex-direction:column;gap:4px;margin:0;font-size:12px;font-weight:600;color:var(--muted)}
+.app .goalform input,.app .goalform select,.app .goalform textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px;width:100%;box-sizing:border-box;margin:0}
+.app .wordform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:14px}
+.app .wordform .wide{grid-column:1/-1}
+.app .goalform label.tick{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
+.app .goalform label.tick input{width:18px;min-height:18px;height:18px}
+.app #comment-words td .word+.word{margin-left:6px}
+.app .morewords{margin-top:12px}
+.app .aside .dashbtn{white-space:nowrap}

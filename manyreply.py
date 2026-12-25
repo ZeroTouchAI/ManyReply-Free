@@ -514,6 +514,11 @@ def discover():
 
 # ---------------------------------------------------------------- content checks
 
+def own_words():
+    """Words made by hand with the dashboard's New word button. extras.js names those "WORD - the post"; sync() saves them."""
+    return set((load(GROWTH) or {}).get("own_words", []))
+
+
 def validate(c, posts, own=None):
     """Refuse anything that would make a broken or duplicate post. `own` = this post's ledger entry on a re-run."""
     others = [p for p in posts if p is not own]
@@ -521,7 +526,7 @@ def validate(c, posts, own=None):
     errs = []
     if not re.fullmatch(r"[A-Z]{3,12}", kw):
         errs.append("keyword must be 3-12 capital letters")
-    if kw in {p["keyword"].upper() for p in others}:
+    if kw in {p["keyword"].upper() for p in others} | own_words():
         errs.append(f"keyword {kw} was already used on another post")
     site_app = norm(repo) in ({norm(a["site"]) for a in my_apps() if a.get("site") and not a.get("url")}
                               | {norm(i["url"]) for i in load_queue()["items"] if i.get("website")}
@@ -1863,7 +1868,8 @@ def sync():
     posts = load(LEDGER, [])
     acct, profile = account()
     aid = acct["_id"]
-    autos = {a["id"]: a.get("stats", {}) for a in zernio("GET", f"/comment-automations?profileId={profile}")["automations"]}
+    listed = zernio("GET", f"/comment-automations?profileId={profile}")["automations"]
+    autos = {a["id"]: a.get("stats", {}) for a in listed}
     analytics = zernio("GET", f"/analytics?accountId={aid}&platform=instagram&limit=100")["posts"]
     by_url = {(a.get("platformPostUrl") or "").rstrip("/"): a for a in analytics}
     for e in posts:
@@ -1928,6 +1934,7 @@ def sync():
                          **{k: (a["analytics"].get(k) or 0) for k in ("reach", "views", "likes", "comments", "saves", "shares", "follows")}}
     growth["posts"] = sorted(seen.values(), key=lambda r: r["date"], reverse=True)[:600]
     growth["synced"] = now().isoformat(timespec="seconds")
+    growth["own_words"] = sorted({k.upper() for a in listed for k in a.get("keywords") or [] if (a.get("name") or "").startswith(k.upper() + " - ")})
     save(GROWTH, growth)
     try:
         refresh_gate_if_changed()  # a changed follow-gate wording reaches the automations already live, once
@@ -2277,7 +2284,7 @@ MISSED_JS = """(() => {  // the red bar beside Schedule: days with no post. Work
 })();"""
 
 # the same files on every ManyReply dashboard: sort arrows, the bar over Posted, green / amber / red numbers, the inbox and its bell
-BOARD_JS, BOARD_CSS, INBOX_JS, INBOX_CSS, BELL_JS = ((ROOT / f).read_text(encoding="utf-8") for f in ("board.js", "board.css", "inbox.js", "inbox.css", "bell.js"))
+BOARD_JS, BOARD_CSS, INBOX_JS, INBOX_CSS, BELL_JS, LIB_JS, EXTRAS_JS = ((ROOT / f).read_text(encoding="utf-8") for f in ("board.js", "board.css", "inbox.js", "inbox.css", "bell.js", "lib.js", "extras.js"))
 
 DASH_CSS = """
 /* one full-width column of sections (the owner's choice; keep it). Layout: a navy sidebar, a strip of account facts on top, then cards on a two-column grid
@@ -2326,9 +2333,7 @@ button.fact.theme:hover{color:var(--accent)}
 .fact b{display:block;font-weight:700}
 .fact span{display:block;font-size:12px;color:var(--muted)}
 .fact .ig{width:30px;height:30px;color:#fff;background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);border-radius:9px;padding:5px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;
- grid-template-areas:"sched" "posts" "anal" "perf" "top" "growth" "next" "apps" "work" "topics" "found" "older" "styles" "words"}
-.col{display:contents}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0;scroll-margin-top:16px}
 .head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
 .head>svg{width:38px;height:38px;color:#fff;background:var(--grad);border-radius:11px;padding:8px;margin-top:0}
@@ -3057,7 +3062,7 @@ def dashboard():
     topics = "".join(f"<li><b><i>{i}</i>{e(t['name'])}</b><p>{'<br>'.join(e(q) for q in t['queries'])}</p></li>"
                      for i, t in enumerate(cfg["topics"], 1))
     tools_link = f'<br><a href="{e(cfg["tools_url"])}" style="color:var(--mint)">public tools page</a>' if cfg.get("tools_url") else ""
-    words = "".join(f"<span class='word'>{e(p['keyword'])}</span>" for p in sorted(posts, key=lambda p: p["keyword"]))
+    words = "".join(f"<span class='word'>{e(w)}</span>" for w in sorted({p["keyword"] for p in posts} | own_words()))
     # ---- analytics over 7, 14 and 30 days, each against the period before it
     today = local_now().date()
 
@@ -3253,11 +3258,11 @@ def dashboard():
     inbox_card = ('<section class="card" id="inbox"><div class="empty">Loading your messages…</div></section><script>window.INBOX_SAVED = '
                   + json.dumps(inbox.get("conversations", []), ensure_ascii=False).replace("<", "\\u003c") + ';</script>')
     nav = "".join(f'<a href="#{a}"{" class=on" if a == "top" else ""}>{icon(i)}{t}</a>' for a, i, t in (
-        ("top", "home", "Dashboard"), ("inbox", "chat", "Inbox"), ("replies", "file", "Saved Replies"), ("schedule", "calendar", "Schedule"), ("posts", "file", "Posted"),
-        ("analytics", "bars", "Analytics"), ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("growth", "trend", "Growth"),
-        ("upnext", "list", "Up Next"), ("apps", "repo", "My Apps"), ("working", "star", "What's Working"), ("topics-card", "search", "Search Topics"),
-        ("repos", "repo", "Repositories"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []),
-        ("styles", "image", "Current Styles"), ("words", "chat", "Comment Words")))
+        ("top", "home", "Dashboard"), ("goal", "star", "Goal"), ("analytics", "bars", "Analytics"), ("schedule", "calendar", "Schedule"),
+        ("inbox", "chat", "Inbox"), ("replies", "file", "Saved Replies"), ("growth", "trend", "Growth"), ("rhythm", "trend", "Posting Rhythm"),
+        ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("posts", "file", "Posted"), ("apps", "repo", "My Apps"),
+        ("working", "star", "What's Working"), ("styles", "image", "Current Styles"), ("upnext", "list", "Up Next"), ("topics-card", "search", "Search Topics"),
+        ("repos", "repo", "Repositories"), ("comment-words", "chat", "Comment Words"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []), ("words", "file", "Word Repository")))
     tools_fact = (f'<a class="fact" href="{e(cfg["tools_url"])}">{icon("link")}<div><b>Tools</b><span>Public page</span></div></a>'
                   if cfg.get("tools_url") else "")
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ManyReply Dashboard</title>{FAVICON}
@@ -3277,53 +3282,53 @@ def dashboard():
 {reach_fact}
 <button type="button" class="fact theme" id="refresh" title="Pull the latest numbers now (free, about 2 minutes)">{icon("clock")}<div><b>Last updated</b><span id="refresh-note">{local_now():%b %d, %I:%M %p} ET · Update now</span></div></button>
 {tools_fact}</div></div>
-{inbox_card}
 <div class="grid">
-<div class="col">
-<section class="card" id="schedule" style="grid-area:sched">{head("clock", "Schedule", f"What goes out next, in your local time ({local_now():%Z})", missed_bar)}
-<div class="sched">{sched_cards}</div></section>
-<section class="card growth" id="growth" style="grid-area:growth">{head("trend", "Growth", "Follower history. The small bars along the bottom are days you posted (taller means more posts). Click a day to see those posts.")}
-<div class="gbody">{follower_chart(growth["followers"], growth.get("posts", []))}</div></section>
-<section class="card" id="perf" style="grid-area:perf">{head("bars", "Performance by type", "Posts at least 3 days old")}
-<div class="scroll"><table class="rank"><tr><th>Type</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg views</th><th class="n">Saves</th><th class="n">Shares</th><th class="n">Follows</th></tr>{compare_rows}</table></div></section>
-<section class="card" id="top-posts" style="grid-area:top">{head("star", "Top posts", "Your 10 best posts of the last 60 days by reach. The x column is reach against your usual post: copy what the top ones have in common.")}
-{five(top_rows, "<tr>", lambda r: table('<th>Date</th><th>Type</th><th>Post</th><th class="n">Reach</th><th class="n">x usual</th><th class="n">Saves</th><th class="n">Sends</th><th class="n">Follows</th>')(r).replace("<table>", "<table class='rank'>", 1), "Shows up once posts have numbers.")}</section>
-<section class="card" id="posts" style="grid-area:posts">{head("file", "Posted", "What went out, newest first. Green is your best numbers, red your lowest. Use the arrows to sort, or click a line for its details.")}
-{posts_html}</section>
-<section class="card" id="topics-card" style="grid-area:topics">{head("search", "Search topics", "What it searches GitHub for. The higher a topic sits, the more its repos are favoured.")}
-<ul class="topics" id="topics">{topics}</ul>
-<form id="add-topic" hidden><h3>Add a topic</h3>
-<label for="new-name">Name</label><input id="new-name" required maxlength="60" placeholder="e.g. Claude skills">
-<label for="new-queries">GitHub search terms, one per line</label><textarea id="new-queries" required rows="3" placeholder="claude skills&#10;agent skills"></textarea>
-<button type="submit">Add to the top</button></form>
-<p id="topics-msg" class="msg" role="status"></p></section>
-<section class="card" id="repos" data-sortable style="grid-area:found">{head("repo", "Repositories", f"What the latest search found, {e(cands.get('generated_at', 'not run yet')[:10])}. Repos already posted are left out. Click a star to make one a favorite: it goes out in your next favorite slot.")}
-{cand_html}</section>
-</div><div class="col">
-<section class="card" id="analytics" style="grid-area:anal">{head("bars", "Analytics", "Each period against the one before it")}
+<section class="card" id="goal"></section>
+<section class="card" id="analytics">{head("bars", "Analytics", "Each period against the one before it")}
 <div class="periods">{tabs}<div class="tabs">{tab_labels}</div>{panels}</div>
 <div class="info">{icon("info")}<span>Reach, sends, saves and follows cover everything the account posted. Word comments, links and clicks cover the ManyReply carousels only. Instagram's numbers lag about two days. In the last 30 days the account reached {num(month.get('reach'))} people and {num(month.get('accounts_engaged'))} of them engaged.</span></div></section>
-<section class="card" id="apps" style="grid-area:apps">{head("repo", "My apps", f"Your own apps. One goes out every 3 weeks on a weekday, taking the search's turn; each comes back after 90 days at the earliest. {e(app_note)}")}
+<section class="card" id="schedule">{head("clock", "Schedule", f"What goes out next, in your local time ({local_now():%Z})", missed_bar)}
+<div class="sched">{sched_cards}</div></section>
+{inbox_card}
+<section class="card growth" id="growth">{head("trend", "Growth", "Follower history. The small bars along the bottom are days you posted (taller means more posts). Click a day to see those posts.")}
+<div class="gbody">{follower_chart(growth["followers"], growth.get("posts", []))}</div></section>
+<section class="card" id="rhythm"></section>
+<section class="card" id="perf">{head("bars", "Performance by type", "Posts at least 3 days old")}
+<div class="scroll"><table class="rank"><tr><th>Type</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg views</th><th class="n">Saves</th><th class="n">Shares</th><th class="n">Follows</th></tr>{compare_rows}</table></div></section>
+<section class="card" id="top-posts">{head("star", "Top posts", "Your 10 best posts of the last 60 days by reach. The x column is reach against your usual post: copy what the top ones have in common.")}
+{five(top_rows, "<tr>", lambda r: table('<th>Date</th><th>Type</th><th>Post</th><th class="n">Reach</th><th class="n">x usual</th><th class="n">Saves</th><th class="n">Sends</th><th class="n">Follows</th>')(r).replace("<table>", "<table class='rank'>", 1), "Shows up once posts have numbers.")}</section>
+<section class="card" id="posts">{head("file", "Posted", "What went out, newest first. Green is your best numbers, red your lowest. Use the arrows to sort, or click a line for its details.")}
+{posts_html}</section>
+<section class="card" id="apps">{head("repo", "My apps", f"Your own apps. One goes out every 3 weeks on a weekday, taking the search's turn; each comes back after 90 days at the earliest. {e(app_note)}")}
 <ul class="apps" id="app-list">{app_rows}</ul>
 <form id="add-app" hidden><p class="note">A GitHub repo, a website, or both. With both, the post links people to the website.</p>
 <label for="app-url">GitHub link</label><input id="app-url" placeholder="https://github.com/you/your-app">
 <label for="app-site">Website</label><input id="app-site" placeholder="https://yourapp.com">
 <label for="app-pitch">One line about it (optional)</label><input id="app-pitch" maxlength="120" placeholder="What it does and who it's for">
 <button type="submit">Add app</button></form><p id="apps-msg" class="msg" role="status"></p></section>
-<section class="card" id="working" style="grid-area:work">{head("star", "What's working", "ManyReply posts by topic, style and posting time, best first")}
+<section class="card" id="working">{head("star", "What's working", "ManyReply posts by topic, style and posting time, best first")}
 {five(working_rows, "<tr>", lambda r: table('<th>Group</th><th>Value</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg word comments</th><th class="n">Follows</th>')(r).replace("<table>", "<table class='rank'>", 1), "Shows up once posts have numbers.")}</section>
-<section class="card" id="upnext" style="grid-area:next">{head("list", "Up next", f"Posted before anything the search finds: Telegram first, then this list. Click a star to make a repo a favorite: favorites go ahead of other requests here, and come around again every {FAV_EVERY_DAYS} days or so, even ones you have already posted (each can return {FAV_AGAIN_DAYS} days after its last post, with a fresh angle). The Posted list has stars too.")}
+<section class="card" id="styles">{head("image", "Current styles", f"The {len(ACTIVE_STYLES)} looks posts rotate through, one per post. Tell Claude which one to change and how.")}
+{styles_html}</section>
+<section class="card" id="upnext">{head("list", "Up next", f"Posted before anything the search finds: Telegram first, then this list. Click a star to make a repo a favorite: favorites go ahead of other requests here, and come around again every {FAV_EVERY_DAYS} days or so, even ones you have already posted (each can return {FAV_AGAIN_DAYS} days after its last post, with a fresh angle). The Posted list has stars too.")}
 <form id="add-repo" hidden><label for="new-repo">A GitHub link, a website, or the repo's name</label>
 <input id="new-repo" required placeholder="github.com/owner/name, newpipe.net, or NewPipe"><button type="submit">Search</button></form>
 <ul id="matches"></ul><p id="requests-msg" class="msg" role="status"></p>
 {queue_html}</section>
-<section class="card" id="styles" style="grid-area:styles">{head("image", "Current styles", f"The {len(ACTIVE_STYLES)} looks posts rotate through, one per post. Tell Claude which one to change and how.")}
-{styles_html}</section>
-<section class="card" id="words" style="grid-area:words">{head("chat", "Comment words", "Used already: a new post can never reuse one")}
-{words_html}</section>
-{f'''<section class="card" id="older" data-sortable style="grid-area:older">{head("link", f"Words from older posts {clicks(legacy_clicks)}", "Words on your posts from before ManyReply that still DM a link. Best first: link clicks, then links sent, then word comments. Click a star to bring one back as a new post (a fresh angle, a new word); its new numbers show under it.")}
+<section class="card" id="topics-card">{head("search", "Search topics", "What it searches GitHub for. The higher a topic sits, the more its repos are favoured.")}
+<ul class="topics" id="topics">{topics}</ul>
+<form id="add-topic" hidden><h3>Add a topic</h3>
+<label for="new-name">Name</label><input id="new-name" required maxlength="60" placeholder="e.g. Claude skills">
+<label for="new-queries">GitHub search terms, one per line</label><textarea id="new-queries" required rows="3" placeholder="claude skills&#10;agent skills"></textarea>
+<button type="submit">Add to the top</button></form>
+<p id="topics-msg" class="msg" role="status"></p></section>
+<section class="card" id="repos" data-sortable>{head("repo", "Repositories", f"What the latest search found, {e(cands.get('generated_at', 'not run yet')[:10])}. Repos already posted are left out. Click a star to make one a favorite: it goes out in your next favorite slot.")}
+{cand_html}</section>
+<section class="card" id="comment-words"><div class="empty">Loading your words…</div></section>
+{f'''<section class="card" id="older" data-sortable>{head("link", f"Words from older posts {clicks(legacy_clicks)}", "Words on your posts from before ManyReply that still DM a link. Best first: link clicks, then links sent, then word comments. Click a star to bring one back as a new post (a fresh angle, a new word); its new numbers show under it.")}
 {legacy_html}</section>''' if legacy_rows else ""}
-</div>
+<section class="card" id="words">{head("file", "Word repository", "Every comment word used so far. A new post can never reuse one.")}
+{words_html}</section>
 </div>
 <footer class="credit">{CREDIT}</footer></div></div>
 <script>window.KNOWN_REPOS = {known};</script>
@@ -3358,6 +3363,8 @@ def dashboard():
 <script>{MISSED_JS}</script>
 <script>{DASH_JS}</script>
 <script>{INBOX_JS}</script>
+<script>{LIB_JS}</script>
+<script>{EXTRAS_JS}</script>
 <script>{BELL_JS}</script>
 <script>{BOARD_JS}</script>
 </body></html>

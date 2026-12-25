@@ -1,8 +1,9 @@
-// The inbox's only way to Zernio (inbox.js). middleware.js asks for the password first; this adds the key, which never reaches the browser.
+// The page's only way to Zernio (inbox.js, extras.js). middleware.js asks for the password first; this adds the key, which never reaches the browser.
 const id = '[\\w.:~%-]+';
 const ALLOW = {
-  GET: ['accounts', 'inbox/conversations', `inbox/conversations/${id}/messages`],
-  POST: [`inbox/conversations/${id}/(messages|read)`],
+  GET: ['accounts', 'inbox/conversations', `inbox/conversations/${id}/messages`, `accounts/${id}/posts`, 'comment-automations'],
+  POST: [`inbox/conversations/${id}/(messages|read)`, 'comment-automations'],
+  PATCH: [`comment-automations/${id}`], // pause a word or switch it back on
 };
 const say = (status, error) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -12,7 +13,7 @@ export async function handle(request) {
   const path = new URL(request.url).searchParams.get('path') || '', bare = path.split('?')[0];
   if (path.includes('..') || path.includes('#') || !(ALLOW[request.method] || []).some((p) => new RegExp(`^/${p}$`).test(bare))) return say(403, 'The dashboard does not use that.');
   if (!process.env.ZERNIO_API_KEY) return say(500, 'ZERNIO_API_KEY is missing in Vercel. Add it, then redeploy.');
-  const body = request.method === 'POST' ? await request.text() : undefined;
+  const body = request.method !== 'GET' ? await request.text() : undefined;
   let answer;
   try {
     answer = await fetch('https://zernio.com/api/v1' + path, { method: request.method, body,
@@ -22,4 +23,4 @@ export async function handle(request) {
   if (answer.status === 401) return say(502, 'Zernio did not accept the saved key. Put a new ZERNIO_API_KEY in Vercel, then redeploy.');
   return new Response([204, 304].includes(answer.status) ? null : await answer.text(), { status: answer.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
-export { handle as GET, handle as POST };
+export { handle as GET, handle as POST, handle as PATCH };

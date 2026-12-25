@@ -15,7 +15,7 @@
     if (value !== undefined) n.value = value;
     return n;
   };
-  const PATHS = { mail: "M3 6h18v12H3zM3 7l9 7 9-7", file: "M6 3h9l4 4v14H6zM9 12h7M9 16h7" };
+  const PATHS = { mail: "M3 6h18v12H3zM3 7l9 7 9-7", file: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", star: "M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z", trend: "M3 17l6-6 4 4 8-8M15 7h6v6", chat: "M4 5h16v11H9l-5 4z" };
   const icon = name => {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
     s.setAttribute("class", "i"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", PATHS[name]); s.append(p);
@@ -29,6 +29,7 @@
     if (!r.ok) throw Object.assign(new Error((d && (d.error || d.message)) || "Zernio did not answer (" + r.status + ")."), { status: r.status });
     return d;
   };
+  if (window.MRExtras) window.MRExtras.numbers({ el, fill, toast });
   const saved = (window.INBOX_SAVED || []).map((c, i) => ({ id: "saved" + i, participantId: c.username || "saved" + i, participantName: c.name, participantUsername: c.username, lastMessage: c.last, updatedTime: c.when, unreadCount: c.unread, waiting: c.waiting, url: c.url }));
   const handle = bell.dataset.handle.toLowerCase(), pid = v => (v && typeof v === "object" ? String(v._id || v.id || "") : v);
   let box = null;
@@ -39,10 +40,10 @@
   };
   bell.addEventListener("click", e => { if (box) { e.preventDefault(); box.showUnread(); } });
   (async () => {
-    let accts, first = null;
+    let accts, first = null, ig = null;
     try {
       const all = ((await call("GET", "/accounts")).accounts || []).map(a => ({ _id: a._id || a.id, platform: a.platform, username: String(a.username || "").toLowerCase(), profile: pid(a.profileId) }));
-      const ig = all.find(a => a.platform === "instagram" && a.username === handle);
+      ig = all.find(a => a.platform === "instagram" && a.username === handle);
       if (!ig) throw new Error("@" + handle + " is not on this Zernio key.");
       // its Facebook page comes along only when no other Instagram account shares the profile, so two brands never mix
       const alone = ig.profile && all.filter(a => a.platform === "instagram" && a.profile === ig.profile).length === 1;
@@ -53,5 +54,6 @@
       safeUrl: u => (/^https:\/\//i.test(u || "") ? u : ""), clip: (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s) });
     slot.replaceWith(box.inboxCard()); box.inboxCard().after(box.repliesCard());
     box.load();
+    if (window.MRExtras) window.MRExtras.words({ el, fill, toast, call, error: first, account: ig && { _id: ig._id, profileId: ig.profile, username: ig.username } });
   })();
 })();
