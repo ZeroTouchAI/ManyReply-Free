@@ -138,10 +138,10 @@
       var upd = el('button', { type: 'button', class: 'fact theme', title: 'Pull the latest numbers now', disabled: d.loading, onclick: refresh }, ico('clock'),
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
       if (S.offline) return el('div', { class: 'facts solo' }, themeBtn); // nothing to show yet: just the theme button, in the corner
-      var n = inbox ? inbox.waiting() : null;
-      var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages waiting for your reply', onclick: function () { inbox.showWaiting(); } },
+      var n = inbox ? inbox.unread() : null;
+      var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages you have not opened', onclick: function () { inbox.showUnread(); } },
         el('span', { class: 'ring' }, ico('bell'), n ? el('i', null, String(n)) : null),
-        el('div', null, el('b', null, 'Messages'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : n ? n + ' to answer' : 'All answered')));
+        el('div', null, el('b', null, 'Messages'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : n ? n + ' unread' : 'All read')));
       return el('div', { class: 'facts' }, bell, themeBtn,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, igName(el, acct.username)),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
@@ -149,7 +149,7 @@
           el('span', null, ['last 7 days', rd == null ? null : [' · ', el('em', { class: rd > 0 ? 'up' : rd < 0 ? 'down' : 'flat' }, (rd > 0 ? '▲ ' : rd < 0 ? '▼ ' : '= ') + f0(Math.abs(rd))), ' vs week before']]))),
         upd);
     }
-    var inbox = null; // set further down; the bell counts who is waiting in it
+    var inbox = null; // set further down; the bell counts what is unread in it
     var stripe = el('div', { class: 'topbar' }, facts());
 
     // ---- Posted: one line per post, the numbers under it, details on a click

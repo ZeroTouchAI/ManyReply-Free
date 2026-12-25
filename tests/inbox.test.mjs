@@ -47,3 +47,8 @@ test('message text falls back to what the message was', () => {
   assert.equal(I.messageText({ isDeleted: true, message: 'x' }), '(deleted message)');
   assert.equal(I.messageText({}), '(no text)');
 });
+
+test('the bell counts conversations you have not opened, not ones you have not answered', () => {
+  assert.equal(I.unreadOf([{ unreadCount: 3, waiting: true }, { unreadCount: 0, waiting: true }, { waiting: true }, { unreadCount: 1, waiting: false }]), 2);
+  assert.equal(I.unreadOf([]), 0);
+});

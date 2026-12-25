@@ -2276,8 +2276,8 @@ MISSED_JS = """(() => {  // the red bar beside Schedule: days with no post. Work
   el.hidden = false;
 })();"""
 
-# the same three files on every ManyReply dashboard: sort arrows, the bar over Posted, green / amber / red numbers, the message bell
-BOARD_JS, BOARD_CSS, BELL_JS = ((ROOT / f).read_text(encoding="utf-8") for f in ("board.js", "board.css", "bell.js"))
+# the same files on every ManyReply dashboard: sort arrows, the bar over Posted, green / amber / red numbers, the inbox and its bell
+BOARD_JS, BOARD_CSS, INBOX_JS, INBOX_CSS, BELL_JS = ((ROOT / f).read_text(encoding="utf-8") for f in ("board.js", "board.css", "inbox.js", "inbox.css", "bell.js"))
 
 DASH_CSS = """
 /* one full-width column of sections (the owner's choice; keep it). Layout: a navy sidebar, a strip of account facts on top, then cards on a two-column grid
@@ -3248,23 +3248,12 @@ def dashboard():
                   + "</span></div>")
     sched_cards = "".join(sched_card(*x) for x in plan) or '<div class="empty">Nothing booked yet.</div>'
     inbox = load(DATA / "inbox.json") or {}
-    waiting = [c for c in inbox.get("conversations", []) if c.get("waiting")]
-    def inbox_row(c):
-        who = e(c.get("name") or "@" + (c.get("username") or "someone"))
-        user = f' <span class="sub">@{e(c["username"])}</span>' if c.get("username") else ""
-        flag = '<span class="pill">Needs reply</span>' if c.get("waiting") else ""
-        when = e(str(c.get("when") or "")[:10])
-        link = c.get("url") if str(c.get("url") or "").startswith("http") else "https://www.instagram.com/direct/inbox/"
-        return f'<tr><td><a href="{e(link)}" target="_blank" rel="noopener"><b>{who}</b></a>{user}</td><td>{e(c.get("last") or "")}</td><td>{when}</td><td>{flag}</td></tr>'
-    inbox_rows = "".join(inbox_row(c) for c in inbox.get("conversations", [])[:30])
-    inbox_card = (f'<section class="card" id="inbox" style="margin-bottom:18px">'
-                  + head("chat", "Inbox", f"{len(waiting)} waiting for your reply" if waiting else "Nobody is waiting for you right now",
-                         '<a class="dashbtn" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Open Instagram inbox</a>')
-                  + '<div class="inbox-body">' + five(inbox_rows, "<tr>", lambda r: f'<div class="scroll"><table><tr><th>Person</th><th>Last message</th><th>Date</th><th></th></tr>{r}</table></div>',
-                       "Messages people send you show up here.")
-                  + '</div><p class="note">' + (f'Saved {e(str(inbox["updated"])[:16].replace("T", " "))} UTC, with each refresh. Reply to people in Instagram.' if inbox.get("updated") else "") + '</p></section>')
+    unread = sum(1 for c in inbox.get("conversations", []) if c.get("unread"))
+    # inbox.js draws the card; the saved list stands in when the live one cannot be read
+    inbox_card = ('<section class="card" id="inbox"><div class="empty">Loading your messages…</div></section><script>window.INBOX_SAVED = '
+                  + json.dumps(inbox.get("conversations", []), ensure_ascii=False).replace("<", "\\u003c") + ';</script>')
     nav = "".join(f'<a href="#{a}"{" class=on" if a == "top" else ""}>{icon(i)}{t}</a>' for a, i, t in (
-        ("top", "home", "Dashboard"), ("inbox", "chat", "Inbox"), ("schedule", "calendar", "Schedule"), ("posts", "file", "Posted"),
+        ("top", "home", "Dashboard"), ("inbox", "chat", "Inbox"), ("replies", "file", "Saved Replies"), ("schedule", "calendar", "Schedule"), ("posts", "file", "Posted"),
         ("analytics", "bars", "Analytics"), ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("growth", "trend", "Growth"),
         ("upnext", "list", "Up Next"), ("apps", "repo", "My Apps"), ("working", "star", "What's Working"), ("topics-card", "search", "Search Topics"),
         ("repos", "repo", "Repositories"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []),
@@ -3274,7 +3263,7 @@ def dashboard():
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ManyReply Dashboard</title>{FAVICON}
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>{DASH_CSS}{BOARD_CSS}</style>
+<style>{DASH_CSS}{BOARD_CSS}{INBOX_CSS}</style>
 <script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head><body>
 <div class="app">
 <aside class="side"><a class="brand" href="#top">{LOGO}<span>Many<b>Reply</b></span></a>
@@ -3282,7 +3271,7 @@ def dashboard():
 <div class="promo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><b>Automate. Engage. Grow.</b><p>Find great GitHub repos, turn them into Instagram posts, and turn comments into new followers.</p></div></aside>
 <div class="main" id="top">
 <div class="topbar"><div class="facts">
-<a class="fact bell{" has" if waiting else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages waiting for your reply"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if waiting else " hidden"}>{len(waiting)}</i></span><div><b>Messages</b><span>{f"{len(waiting)} to answer" if waiting else "All answered"}</span></div></a>
+<a class="fact bell{" has" if unread else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages you have not opened"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if unread else " hidden"}>{unread}</i></span><div><b>Messages</b><span>{f"{unread} unread" if unread else "All read"}</span></div></a>
 <button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button>
 <div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b><a class="acct" href="https://www.instagram.com/{e(cfg['handle'])}/" target="_blank" rel="noopener">@{e(cfg['handle'])}</a></b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
 {reach_fact}
@@ -3368,6 +3357,7 @@ def dashboard():
 <script>window.POST_DAYS = {json.dumps(sorted(d.isoformat() for d in posted_days(posts)))}; window.SCHED_TZ = {json.dumps(cfg.get("timezone"))}; window.LAST_SLOT = {json.dumps(max(cfg.get("post_times") or [""]) or None)};</script>
 <script>{MISSED_JS}</script>
 <script>{DASH_JS}</script>
+<script>{INBOX_JS}</script>
 <script>{BELL_JS}</script>
 <script>{BOARD_JS}</script>
 </body></html>

@@ -38,3 +38,4 @@
 :root .facts .fact{padding:12px 14px;gap:10px}
 :root .facts .fact.bell{gap:18px}
 :root .periods>input{width:1px;height:1px}
+:root .savedform{margin-top:12px}

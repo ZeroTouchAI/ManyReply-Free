@@ -1,43 +1,57 @@
-(() => {  // the message bell and the Inbox card, with who is waiting for a reply right now (site/api/waiting.js). Without its key they keep the saved numbers.
-  const bell = document.getElementById("bell"), card = document.getElementById("inbox");
-  if (!bell || !card) return;
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-  const row = c => {
-    const tr = el("tr"), who = el("td"), a = el("a"), day = el("td", "", c.when.slice(0, 10)), flag = el("td");
-    a.href = /^https:\/\//.test(c.url) ? c.url : "https://www.instagram.com/direct/inbox/"; a.target = "_blank"; a.rel = "noopener";
-    a.append(el("b", "", c.name || "@" + (c.username || "someone"))); who.append(a);
-    if (c.username) who.append(" ", el("span", "sub", "@" + c.username));
-    if (c.waiting) flag.append(el("span", "pill", "Needs reply"));
-    tr.append(who, el("td", "", c.last), day, flag);
-    return tr;
+(() => {  // puts the inbox (inbox.js) in its card and the unread count on the bell. Live through site/api/zernio.mjs; without its key, the last saved messages.
+  const bell = document.getElementById("bell"), slot = document.getElementById("inbox");
+  if (!bell || !slot) return;
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag); let value;
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "value") value = v;
+      else if (k === "disabled") n.disabled = !!v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) n.append(kid instanceof Node ? kid : String(kid));
+    if (value !== undefined) n.value = value;
+    return n;
   };
-  const table = list => {
-    const box = el("div", "scroll"), t = el("table"), h = el("tr");
-    ["Person", "Last message", "Date", ""].forEach(x => h.append(el("th", "", x)));
-    t.append(h, ...list.map(row)); box.append(t);
-    return box;
+  const PATHS = { mail: "M3 6h18v12H3zM3 7l9 7 9-7", file: "M6 3h9l4 4v14H6zM9 12h7M9 16h7" };
+  const icon = name => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    s.setAttribute("class", "i"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", PATHS[name]); s.append(p);
+    return s;
   };
-  let last = 0;
-  const load = async () => {
-    if (Date.now() - last < 3e5) return;  // coming back to the page looks again, at most every five minutes
-    last = Date.now();
-    const note = card.querySelector(".note");
+  const fill = (sec, ic, title, sub, aside, body) => sec.replaceChildren(el("div", { class: "head" }, icon(ic), el("div", null, el("h2", null, title), el("p", null, sub)), aside && el("div", { class: "aside" }, aside)), body);
+  const toast = text => { const t = el("div", { class: "ibtoast", role: "status" }, text); document.body.append(t); setTimeout(() => t.remove(), 4000); };
+  const call = async (method, path, body) => {
+    const r = await fetch("/api/zernio?path=" + encodeURIComponent(path), { method, credentials: "same-origin", headers: { "X-ManyReply": "1", ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error((d && (d.error || d.message)) || "Zernio did not answer (" + r.status + ")."), { status: r.status });
+    return d;
+  };
+  const saved = (window.INBOX_SAVED || []).map((c, i) => ({ id: "saved" + i, participantId: c.username || "saved" + i, participantName: c.name, participantUsername: c.username, lastMessage: c.last, updatedTime: c.when, unreadCount: c.unread, waiting: c.waiting, url: c.url }));
+  const handle = bell.dataset.handle.toLowerCase(), pid = v => (v && typeof v === "object" ? String(v._id || v.id || "") : v);
+  let box = null;
+  const ring = () => {
+    const n = box ? box.unread() : null, i = bell.querySelector("i");
+    bell.classList.toggle("has", n > 0); i.hidden = !n; i.textContent = n || "";
+    bell.querySelector(":scope > div > span").textContent = n == null ? (box && box.failed() ? "Inbox not available" : "Checking…") : n ? n + " unread" : "All read";
+  };
+  bell.addEventListener("click", e => { if (box) { e.preventDefault(); box.showUnread(); } });
+  (async () => {
+    let accts, first = null;
     try {
-      const r = await fetch("/dashboard/api/waiting?handle=" + encodeURIComponent(bell.dataset.handle)), d = await r.json();
-      if (!r.ok) throw new Error(d.error);
-      const n = d.waiting, list = d.conversations;
-      bell.classList.toggle("has", n > 0);
-      const i = bell.querySelector("i"); i.hidden = !n; i.textContent = n;
-      bell.querySelector(":scope > div > span").textContent = n ? n + " to answer" : "All answered";
-      card.querySelector(".head p").textContent = n ? n + " waiting for your reply" : "Nobody is waiting for you right now";
-      const body = el("div");
-      if (!list.length) body.append(el("div", "empty", "No conversations yet. Messages people send you show up here."));
-      else body.append(table(list.slice(0, 8)));
-      if (list.length > 8) { const more = el("details", "more"); more.append(el("summary", "", "Show " + (list.length - 8) + " more"), table(list.slice(8))); body.append(more); }
-      card.querySelector(".inbox-body").replaceChildren(body);
-      note.textContent = "Checked just now. Click a name to reply in Instagram.";
-    } catch (e) { if (!note.dataset.saved) note.append(" Live messages are off: " + (e.message || "no answer")); note.dataset.saved = 1; }
-  };
-  load();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+      const all = ((await call("GET", "/accounts")).accounts || []).map(a => ({ _id: a._id || a.id, platform: a.platform, username: String(a.username || "").toLowerCase(), profile: pid(a.profileId) }));
+      const ig = all.find(a => a.platform === "instagram" && a.username === handle);
+      if (!ig) throw new Error("@" + handle + " is not on this Zernio key.");
+      // its Facebook page comes along only when no other Instagram account shares the profile, so two brands never mix
+      const alone = ig.profile && all.filter(a => a.platform === "instagram" && a.profile === ig.profile).length === 1;
+      accts = [ig, ...(alone ? all.filter(a => a.platform === "facebook" && a.profile === ig.profile) : [])];
+    } catch (e) { first = e; accts = [{ _id: "none", platform: "instagram" }]; }
+    // with no account there is nothing to ask for: every call gives the same answer, and the saved messages show
+    box = window.MRInbox.mount({ el, fill, toast, saved, accts, acct: accts[0], call: first ? async () => { throw first; } : call, changed: () => ring(),
+      safeUrl: u => (/^https:\/\//i.test(u || "") ? u : ""), clip: (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s) });
+    slot.replaceWith(box.inboxCard()); box.inboxCard().after(box.repliesCard());
+    box.load();
+  })();
 })();
