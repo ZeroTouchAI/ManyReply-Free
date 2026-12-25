@@ -2544,7 +2544,10 @@ tr:has(+tr.res-row) td{border-bottom:0;padding-bottom:4px}tr.res-row td{padding-
 .rch{font:600 12px/1 var(--mono);padding:5px 8px;border-radius:999px;background:var(--raise);color:var(--muted);white-space:nowrap}
 .rch.hi{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.rch.lo{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .res span.lead{background:none;border-color:transparent;padding-left:0;font-weight:600;color:var(--text)}.res span.z{opacity:.45}.res span.win{border-color:var(--good)}.res span.win b{color:var(--good)}
-td.zero{color:var(--muted);opacity:.6}td.best{color:var(--good);font-weight:800}
+td.zero{color:var(--muted);opacity:.6}td.best{color:var(--good);font-weight:800;background:color-mix(in srgb,var(--good) 16%,transparent)}
+td.mid{color:var(--warn);font-weight:700;background:color-mix(in srgb,var(--warn) 12%,transparent)}
+td.worst{color:var(--bad);font-weight:800;background:color-mix(in srgb,var(--bad) 15%,transparent)}td.worst.zero{opacity:1}
+.acct{color:inherit;text-decoration:none}.acct:hover,.acct:focus-visible{color:var(--accent);text-decoration:underline}
 @media (max-width:900px){.post .rch{display:none}}
 .tiles b>span{font:inherit;color:inherit}.tiles b i{font-size:12px;vertical-align:middle}
 .style{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
@@ -2952,12 +2955,24 @@ DASH_JS = """
 (() => {  // colour cues for every table: zeros fade; in ranked tables the best of each column turns green
   for (const td of document.querySelectorAll("td.n")) if (/^[-–]?$|^0([.]0+)?$/.test(td.textContent.trim())) td.classList.add("zero");
   for (const td of document.querySelectorAll("table.wins td.n")) if (!td.classList.contains("zero")) td.classList.add("best");
+  // green = doing well, amber = in the middle, red = needs work. Each column is ranked against its own rows (best third / worst third);
+  // "x usual" is judged against your usual post instead (1.25x or more is green, under 0.75x is red).
   for (const t of document.querySelectorAll("table.rank")) {
-    const rows = [...t.querySelectorAll("tr")].slice(1), cols = rows[0] ? rows[0].children.length : 0;
+    const rows = [...t.querySelectorAll("tr")].slice(1), head = t.querySelector("tr"), cols = rows[0] ? rows[0].children.length : 0;
     for (let c = 0; c < cols; c++) {
+      const label = ((head.children[c] || {}).textContent || "").trim();
+      if (/^(Posts|Weeks)$/.test(label)) continue;
       const cells = rows.map(r => r.children[c]).filter(td => td && td.classList.contains("n") && !td.closest("tr").querySelector("th"));
-      const val = td => parseFloat(td.textContent.replace(/,/g, "")) || 0, best = Math.max(0, ...cells.map(val));
-      if (best > 0 && t.querySelector("tr").children[c].textContent !== "Posts") cells.forEach(td => { if (val(td) === best) td.classList.add("best"); });
+      const val = td => parseFloat(td.textContent.replace(/,/g, "")), nums = cells.map(val).filter(Number.isFinite);
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      for (const td of cells) {
+        const v = val(td);
+        if (!Number.isFinite(v)) continue;
+        let k = "";
+        if (/x usual/i.test(label)) k = v >= 1.25 ? "best" : v < 0.75 ? "worst" : "mid";
+        else if (nums.length > 1 && hi > lo) { const f = (v - lo) / (hi - lo); k = f >= 2 / 3 ? "best" : f <= 1 / 3 ? "worst" : "mid"; }
+        if (k) td.classList.add(k);
+      }
     }
   }
 })();
@@ -3310,7 +3325,7 @@ def dashboard():
 <div class="main" id="top">
 <div class="topbar"><div class="facts">
 <button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button>
-<div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b>@{e(cfg['handle'])}</b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
+<div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b><a class="acct" href="https://www.instagram.com/{e(cfg['handle'])}/" target="_blank" rel="noopener">@{e(cfg['handle'])}</a></b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
 {reach_fact}
 <button type="button" class="fact theme" id="refresh" title="Pull the latest numbers now (free, about 2 minutes)">{icon("clock")}<div><b>Last updated</b><span id="refresh-note">{local_now():%b %d, %I:%M %p} ET · Update now</span></div></button>
 {tools_fact}</div></div>

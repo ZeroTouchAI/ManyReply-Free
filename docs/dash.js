@@ -16,6 +16,30 @@
   function svgNode(s) { var t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; }
   function ico(name) { return svgNode('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'); }
 
+  // Colour cues, as on the other ManyReply dashboards: in each column green is your best third, amber the middle, red the lowest third. "x usual" is judged on its own scale.
+  function shade(box) {
+    if (!box.querySelector('table.rank')) return box;
+    var heads = box.querySelectorAll('table.rank thead tr')[0].children, rows = Array.from(box.querySelectorAll('table.rank tbody tr'));
+    var low = box.querySelector('table.low'); // every post in a "lowest" list is low: no green for the best of them
+    Array.from(heads).forEach(function (h, c) {
+      var label = h.textContent, cells = rows.map(function (r) { return r.children[c]; }).filter(function (td) { return td && td.classList.contains('n'); });
+      var val = function (td) { return parseFloat(td.textContent.replace(/,/g, '')); }, nums = cells.map(val).filter(Number.isFinite);
+      var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+      cells.forEach(function (td) {
+        var v = val(td), k = '', f = (v - lo) / (hi - lo);
+        td.classList.remove('best', 'mid', 'worst');
+        td.classList.toggle('zero', !v); // nothing, or a dash
+        if (!Number.isFinite(v) || /^(Posts|Weeks|Words)$/.test(label)) return;
+        if (/x usual/i.test(label)) k = v >= 1.25 ? 'best' : v < 0.75 ? 'worst' : 'mid';
+        else if (low) k = 'worst';
+        else if (hi > lo) k = f >= 2 / 3 ? 'best' : f <= 1 / 3 ? 'worst' : 'mid';
+        if (k) td.classList.add(k);
+      });
+    });
+    return box;
+  }
+
+  var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
   var NAV = [['top', 'home', 'Dashboard'], ['words', 'chat', 'Comment Words'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['posts', 'file', 'Posted'], ['perf', 'bars', 'Performance by Type'], ['goal', 'star', 'Goal'], ['when', 'clock', 'Best Time to Post'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['captions', 'file', 'Caption Length'], ['rhythm', 'trend', 'Posting Rhythm'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used']];
 
@@ -40,7 +64,7 @@
       ['Posted', 'All your posts, newest first. Each one has a row of reactions: reached (people who saw it), views, likes, comments, saves, sends (shared by DM), follows (new followers from the post), word comments (comments that used your word) and link clicks (taps on the link in your DM). Open a post for the full detail.'],
       ['Goal', 'Set a follower target (how many followers you want) and the date to reach it. The bar shows how far along you are, how many new followers a week you need, and how many you have been gaining.'],
       ['Best time to post', 'A grid of weekdays and times of day. Green is your best average reach, red is your lowest. The number in each square is the average reach, and an empty square means no posts then.'],
-      ['Top posts', 'Your best posts of the last 60 days, ranked by reach, with saves, sends and follows next to each. “x usual” compares its reach with your normal post (2x means twice as many people).'],
+      ['Top posts', 'Your best posts of the last 60 days, ranked by reach, with saves, sends and follows next to each. “x usual” compares its reach with your normal post (2x means twice as many people). In every table, green is your best numbers, amber the middle and red your lowest.'],
       ['Posts to learn from', 'Your five lowest-reach posts of the last 60 days, and how they compare with your usual post. Look for what they have in common and do less of it.'],
       ['Hashtags', 'Hashtags you have used on at least two posts, ranked by average reach. “x usual” is how that compares with your normal post.'],
       ['What’s working', 'Your posts grouped by type, weekday, posting time and comment word, best first, with average reach, word comments and follows for each group.']]],
@@ -89,7 +113,7 @@
         el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
         ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out')),
       el('div', { class: 'promo' },
-        el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, S.offline ? 'Not connected' : '@' + acct.username), el('span', null, S.offline ? 'Connect Zernio to start' : 'Connected on Instagram'))),
+        el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, S.offline ? 'Not connected' : igName(el, acct.username)), el('span', null, S.offline ? 'Connect Zernio to start' : 'Connected on Instagram'))),
         picker, S.offline ? el('button', { class: 'dashbtn', type: 'button', onclick: ctx.connect }, 'Connect Zernio')
           : el('button', { class: 'dashbtn', type: 'button', onclick: ctx.signOut }, 'Disconnect Zernio')));
     // The "More from the makers" footer lives inside the main column, so the left menu runs the full height of the page.
@@ -110,12 +134,12 @@
     var posts = function () { return (d.data && d.data.posts) || []; };
     var now = function () { return (d.data && d.data.at) || Date.now(); };
     var table = function (cls, head, rows) {
-      return el('div', { class: 'scroll' }, el('table', { class: cls || null },
-        el('thead', null, el('tr', null, head.map(function (h) { return el('th', { class: h[1] ? 'n' : null }, h[0]); }))), el('tbody', null, rows)));
+      return shade(el('div', { class: 'scroll' }, el('table', { class: cls || null },
+        el('thead', null, el('tr', null, head.map(function (h) { return el('th', { class: h[1] ? 'n' : null }, h[0]); }))), el('tbody', null, rows))));
     };
     var more = function (rows, make, shown) { // the first few lines, then the rest folded away, as in the original
       if (rows.length <= shown) return make(rows);
-      return el('div', null, make(rows.slice(0, shown)), el('details', { class: 'more' }, el('summary', null, 'Show ' + (rows.length - shown) + ' more'), make(rows.slice(shown))));
+      return shade(el('div', null, make(rows.slice(0, shown)), el('details', { class: 'more' }, el('summary', null, 'Show ' + (rows.length - shown) + ' more'), make(rows.slice(shown))))); // judged against the whole list, not just the visible part
     };
     function card(id, icon, title, sub, aside, body) {
       return el('section', { class: 'card', id: id }, el('div', { class: 'head' }, ico(icon), el('div', null, el('h2', null, title), el('p', null, sub)), aside && el('div', { class: 'aside' }, aside)), body);
@@ -138,7 +162,7 @@
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
       if (S.offline) return el('div', { class: 'facts solo' }, themeBtn); // nothing to show yet: just the theme button, in the corner
       return el('div', { class: 'facts' }, themeBtn,
-        el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, '@' + acct.username),
+        el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, igName(el, acct.username)),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
         el('div', { class: 'fact' }, ico('trend'), el('div', null, el('b', null, (r && r.cur != null ? f0(r.cur) : '–') + ' reached'),
           el('span', null, ['last 7 days', rd == null ? null : [' · ', el('em', { class: rd > 0 ? 'up' : rd < 0 ? 'down' : 'flat' }, (rd > 0 ? '▲ ' : rd < 0 ? '▼ ' : '= ') + f0(Math.abs(rd))), ' vs week before']]))),
@@ -359,7 +383,7 @@
     function worstCard() {
       return guard('worst', 'eye', 'Posts to learn from', 'Your 5 lowest-reach posts of the last 60 days (at least 3 days old). Look for what they share and do less of it.', function () {
         var w = A.worstPosts(posts(), now(), 60, 5);
-        return !w.length ? empty('This needs at least 4 posts from the last 60 days.') : table('rank', [['Date'], ['Type'], ['Post'], ['Reach', 1], ['x usual', 1]], w.map(function (x) {
+        return !w.length ? empty('This needs at least 4 posts from the last 60 days.') : table('rank low', [['Date'], ['Type'], ['Post'], ['Reach', 1], ['x usual', 1]], w.map(function (x) {
           var u = safeUrl(x.post.url), txt = ctx.clip(x.post.text || tname[x.post.type], 70), x0 = new Date(x.post.t);
           return el('tr', null, el('td', { style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
             el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt), el('td', { class: 'n' }, f0(x.post.reach)), el('td', { class: 'n' }, x.x.toFixed(1) + 'x'));
