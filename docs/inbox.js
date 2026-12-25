@@ -40,6 +40,8 @@
       return true;
     });
   }
+  /** Is this person waiting for you? Yes when the last message is theirs. With no message to look at, unread ones say so. */
+  function needsReply(last, unread) { return last ? last.direction === 'incoming' : unread > 0; }
   function messageText(m) {
     if (m.isDeleted) return '(deleted message)';
     if (m.message) return m.message;
@@ -50,14 +52,15 @@
   }
 
   // ------------------------------------------------------------------ the page part (browser only)
-  var K = { replies: 'mrdm.replies', contacts: function (acct) { return 'mrdm.contacts.' + acct; } };
+  var K = { replies: 'mrdm.replies', contacts: function (acct) { return 'mrdm.contacts.' + acct; }, seen: function (acct) { return 'mrdm.seen.' + acct; } };
   function read(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
   /** o = { el, ico, card, call, acct, toast, safeUrl, clip } from the dashboard. Returns { inboxCard, repliesCard, load }. */
   function mount(o) {
     var el = o.el, acct = o.acct, acctId = acct._id || acct.id;
-    var st = { convos: null, err: null, loading: false, sel: null, msgs: null, msgErr: null, tag: '', unread: false, sending: false };
+    var st = { convos: null, err: null, loading: false, sel: null, msgs: null, msgErr: null, tag: '', unread: false, waiting: false, sending: false };
+    var seen = read(K.seen(acctId), {}); // conversation -> when it last changed and whether it needed a reply, so only changed ones are looked at again
     var contacts = read(K.contacts(acctId), {});
     var replies = read(K.replies, []);
     var inboxSec = el('section', { class: 'card', id: 'inbox' });
@@ -71,21 +74,48 @@
       return el('div', { class: 'empty' }, 'Could not load this: ' + ((err && err.message) || err) + ' ', el('button', { class: 'dashbtn', type: 'button', onclick: again }, 'Try again'));
     }
 
+    var checked = 0;
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && inboxSec.isConnected && now() - checked > 3e5) load(); }); // back on the page: look again
     async function load() {
+      checked = now();
       st.loading = true; st.err = null; draw();
       try {
         var r = await o.call('GET', '/inbox/conversations?accountId=' + encodeURIComponent(acctId) + '&platform=instagram&limit=50');
         st.convos = sortConvos((r && r.data) || []);
         if (st.sel) { var keep = st.convos.filter(function (c) { return c.id === st.sel.id; })[0]; if (keep) st.sel = keep; }
       } catch (e) { st.err = e; }
-      st.loading = false; draw();
+      if (!st.err) { var looking = look(st.convos); draw(); await looking; }
+      st.loading = false; draw(); o.changed();
     }
+    // Zernio's list does not say who wrote last, so ask for the last message of each conversation that changed, five at a time.
+    async function look(list) {
+      var todo = list.filter(function (c) {
+        var s = seen[c.id]; c.waiting = s && s.at === c.updatedTime ? s.waiting : c.unreadCount > 0;
+        return !s || s.at !== c.updatedTime;
+      });
+      var one = async function () {
+        for (var c; (c = todo.shift());) {
+          try {
+            var r = await o.call('GET', '/inbox/conversations/' + encodeURIComponent(c.id) + '/messages?accountId=' + encodeURIComponent(acctId) + '&sortOrder=desc&limit=1');
+            mark(c, needsReply(((r && r.messages) || [])[0], c.unreadCount));
+          } catch (e) { /* the unread count stands in */ }
+        }
+      };
+      await Promise.all([one(), one(), one(), one(), one()]);
+      var kept = {}; list.forEach(function (c) { if (seen[c.id]) kept[c.id] = seen[c.id]; });
+      seen = kept; write(K.seen(acctId), seen);
+    }
+    function mark(c, yes) { c.waiting = yes; seen[c.id] = { at: c.updatedTime, waiting: yes }; }
+    /** For the bell: how many people are waiting, or null while that is not known. */
+    function waiting() { return st.convos ? st.convos.filter(function (c) { return c.waiting; }).length : null; }
+    function showWaiting() { st.waiting = waiting() > 0; st.unread = false; st.tag = ''; draw(); inboxSec.scrollIntoView({ behavior: 'smooth' }); }
     async function open(c) {
       st.sel = c; st.msgs = null; st.msgErr = null; draft = ''; draw();
       try {
         var r = await o.call('GET', '/inbox/conversations/' + encodeURIComponent(c.id) + '/messages?accountId=' + encodeURIComponent(acctId) + '&sortOrder=desc&limit=50');
         if (st.sel !== c) return;
         st.msgs = ((r && r.messages) || []).slice().reverse();
+        if (st.msgs.length) { mark(c, needsReply(st.msgs[st.msgs.length - 1])); write(K.seen(acctId), seen); o.changed(); }
         if (c.unreadCount > 0) { c.unreadCount = 0; o.call('POST', '/inbox/conversations/' + encodeURIComponent(c.id) + '/read', { accountId: acctId }).catch(function () { /* not worth a message */ }); }
       } catch (e) { st.msgErr = e; }
       draw();
@@ -99,6 +129,7 @@
         await o.call('POST', '/inbox/conversations/' + encodeURIComponent(c.id) + '/messages', body);
         (st.msgs = st.msgs || []).push({ id: 'local-' + now(), direction: 'outgoing', message: text.trim(), createdAt: new Date().toISOString(), sentVia: 'human' });
         c.lastMessage = text.trim(); c.updatedTime = new Date().toISOString(); st.convos = sortConvos(st.convos); draft = '';
+        mark(c, false); write(K.seen(acctId), seen); o.changed();
       } catch (e) { o.toast((e && e.message) || 'Could not send that.'); }
       st.sending = false; draw();
     }
@@ -113,9 +144,10 @@
     function who(c) { return c.participantName || 'Instagram user'; }
     function listPane() {
       var tags = allTags(contacts);
-      var shown = filterConvos(st.convos, contacts, st.tag, st.unread);
+      var shown = filterConvos(st.convos, contacts, st.tag, st.unread).filter(function (c) { return !st.waiting || c.waiting; });
       var chips = el('div', { class: 'ibfilter' },
-        el('button', { type: 'button', class: 'dashbtn' + (!st.tag && !st.unread ? ' on' : ''), onclick: function () { st.tag = ''; st.unread = false; draw(); } }, 'All'),
+        el('button', { type: 'button', class: 'dashbtn' + (!st.tag && !st.unread && !st.waiting ? ' on' : ''), onclick: function () { st.tag = ''; st.unread = false; st.waiting = false; draw(); } }, 'All'),
+        el('button', { type: 'button', class: 'dashbtn' + (st.waiting ? ' on' : ''), onclick: function () { st.waiting = !st.waiting; draw(); } }, 'Needs reply ' + waiting()),
         el('button', { type: 'button', class: 'dashbtn' + (st.unread ? ' on' : ''), onclick: function () { st.unread = !st.unread; draw(); } }, 'Unread'),
         tags.map(function (t) { return el('button', { type: 'button', class: 'dashbtn' + (st.tag === t.tag ? ' on' : ''), onclick: function () { st.tag = st.tag === t.tag ? '' : t.tag; draw(); } }, '#' + t.tag + ' ' + t.n); }));
       var list = !shown.length ? el('div', { class: 'empty' }, st.convos.length ? 'No conversation matches that filter.' : 'No conversations yet. Messages sent to your Instagram account will show here.') :
@@ -184,8 +216,8 @@
     }
 
     drawReplies(); draw();
-    return { inboxCard: function () { return inboxSec; }, repliesCard: function () { return repliesSec; }, load: load };
+    return { inboxCard: function () { return inboxSec; }, repliesCard: function () { return repliesSec; }, load: load, waiting: waiting, failed: function () { return !!st.err; }, showWaiting: showWaiting };
   }
 
-  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, messageText: messageText, mount: mount };
+  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, needsReply: needsReply, messageText: messageText, mount: mount };
 });

@@ -9,35 +9,12 @@
     send: 'M21 3L10 14M21 3l-7 18-4-8-8-4z', bookmark: 'M6 3h12v18l-6-4-6 4z', star: 'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z',
     link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', click: 'M9 9l11 4-5 2-2 5zM5 3v3M3 5h3',
     play: 'M7 4v16l13-8z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',
-    out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', plus: 'M12 5v14M5 12h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
+    out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6M12 17h.01', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', plus: 'M12 5v14M5 12h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
   };
   var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect x="19" y="1" width="10" height="6" rx="3" fill="url(#lg)"/><rect x="18" y="38" width="12" height="8" rx="2.5" fill="url(#lg)"/><rect x="2" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="41" y="15" width="5" height="13" rx="2.5" fill="url(#lg)"/><rect x="7" y="7" width="34" height="32" rx="11" fill="#0B1229" stroke="url(#lg)" stroke-width="4"/><rect x="17" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><rect x="27" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><path d="M18 29c3.5 2.6 8.5 2.6 12 0" stroke="#7DD3FC" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
   var IG = '<svg class="i ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>';
   function svgNode(s) { var t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; }
   function ico(name) { return svgNode('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'); }
-
-  // Colour cues, as on the other ManyReply dashboards: in each column green is your best third, amber the middle, red the lowest third. "x usual" is judged on its own scale.
-  function shade(box) {
-    if (!box.querySelector('table.rank')) return box;
-    var heads = box.querySelectorAll('table.rank thead tr')[0].children, rows = Array.from(box.querySelectorAll('table.rank tbody tr'));
-    var low = box.querySelector('table.low'); // every post in a "lowest" list is low: no green for the best of them
-    Array.from(heads).forEach(function (h, c) {
-      var label = h.textContent, cells = rows.map(function (r) { return r.children[c]; }).filter(function (td) { return td && td.classList.contains('n'); });
-      var val = function (td) { return parseFloat(td.textContent.replace(/,/g, '')); }, nums = cells.map(val).filter(Number.isFinite);
-      var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
-      cells.forEach(function (td) {
-        var v = val(td), k = '', f = (v - lo) / (hi - lo);
-        td.classList.remove('best', 'mid', 'worst');
-        td.classList.toggle('zero', !v); // nothing, or a dash
-        if (!Number.isFinite(v) || /^(Posts|Weeks|Words)$/.test(label)) return;
-        if (/x usual/i.test(label)) k = v >= 1.25 ? 'best' : v < 0.75 ? 'worst' : 'mid';
-        else if (low) k = 'worst';
-        else if (hi > lo) k = f >= 2 / 3 ? 'best' : f <= 1 / 3 ? 'worst' : 'mid';
-        if (k) td.classList.add(k);
-      });
-    });
-    return box;
-  }
 
   var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
@@ -134,12 +111,12 @@
     var posts = function () { return (d.data && d.data.posts) || []; };
     var now = function () { return (d.data && d.data.at) || Date.now(); };
     var table = function (cls, head, rows) {
-      return shade(el('div', { class: 'scroll' }, el('table', { class: cls || null },
+      return (el('div', { class: 'scroll' }, el('table', { class: cls || null },
         el('thead', null, el('tr', null, head.map(function (h) { return el('th', { class: h[1] ? 'n' : null }, h[0]); }))), el('tbody', null, rows))));
     };
     var more = function (rows, make, shown) { // the first few lines, then the rest folded away, as in the original
       if (rows.length <= shown) return make(rows);
-      return shade(el('div', null, make(rows.slice(0, shown)), el('details', { class: 'more' }, el('summary', null, 'Show ' + (rows.length - shown) + ' more'), make(rows.slice(shown))))); // judged against the whole list, not just the visible part
+      return (el('div', null, make(rows.slice(0, shown)), el('details', { class: 'more' }, el('summary', null, 'Show ' + (rows.length - shown) + ' more'), make(rows.slice(shown))))); // judged against the whole list, not just the visible part
     };
     function card(id, icon, title, sub, aside, body) {
       return el('section', { class: 'card', id: id }, el('div', { class: 'head' }, ico(icon), el('div', null, el('h2', null, title), el('p', null, sub)), aside && el('div', { class: 'aside' }, aside)), body);
@@ -161,13 +138,18 @@
       var upd = el('button', { type: 'button', class: 'fact theme', title: 'Pull the latest numbers now', disabled: d.loading, onclick: refresh }, ico('clock'),
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
       if (S.offline) return el('div', { class: 'facts solo' }, themeBtn); // nothing to show yet: just the theme button, in the corner
-      return el('div', { class: 'facts' }, themeBtn,
+      var n = inbox ? inbox.waiting() : null;
+      var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages waiting for your reply', onclick: function () { inbox.showWaiting(); } },
+        el('span', { class: 'ring' }, ico('bell'), n ? el('i', null, String(n)) : null),
+        el('div', null, el('b', null, 'Messages'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : n ? n + ' to answer' : 'All answered')));
+      return el('div', { class: 'facts' }, bell, themeBtn,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, igName(el, acct.username)),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
         el('div', { class: 'fact' }, ico('trend'), el('div', null, el('b', null, (r && r.cur != null ? f0(r.cur) : '–') + ' reached'),
           el('span', null, ['last 7 days', rd == null ? null : [' · ', el('em', { class: rd > 0 ? 'up' : rd < 0 ? 'down' : 'flat' }, (rd > 0 ? '▲ ' : rd < 0 ? '▼ ' : '= ') + f0(Math.abs(rd))), ' vs week before']]))),
         upd);
     }
+    var inbox = null; // set further down; the bell counts who is waiting in it
     var stripe = el('div', { class: 'topbar' }, facts());
 
     // ---- Posted: one line per post, the numbers under it, details on a click
@@ -214,7 +196,7 @@
         var bp = A.wordsByPost(d.autos || []), list = posts(), usual = list.reduce(function (a, p) { return a + p.reach; }, 0) / list.length;
         body = more(list, function (rows) { return el('div', { class: 'posts' }, rows.map(function (p) { return postLine(p, bp, usual); })); }, 10);
       }
-      return card('posts', 'file', 'Posted', 'What went out, newest first. Each line shows how people reacted; click it for the details. A red number means people clicked the link.', null, body);
+      return card('posts', 'file', 'Posted', 'What went out, newest first. Green is your best numbers, red your lowest. Use the arrows to sort, or click a line for its details.', null, body);
     }
 
     // ---- Analytics: the tiles, each period against the one before
@@ -267,7 +249,7 @@
           return table('rank', [['Date'], ['Type'], ['Post'], ['Reach', 1], ['x usual', 1], ['Saves', 1], ['Sends', 1], ['Follows', 1]], rows.map(function (x) {
             var u = safeUrl(x.post.url), txt = ctx.clip(x.post.text || tname[x.post.type], 70);
             var x0 = new Date(x.post.t);
-            return el('tr', null, el('td', { style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
+            return el('tr', null, el('td', { 'data-v': x0.toISOString(), style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
               el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt),
               [x.post.reach, null, x.post.saves, x.post.shares, x.post.follows].map(function (v, i) { return el('td', { class: 'n' }, i === 1 ? x.x.toFixed(1) + 'x' : f0(v)); }));
           }));
@@ -385,7 +367,7 @@
         var w = A.worstPosts(posts(), now(), 60, 5);
         return !w.length ? empty('This needs at least 4 posts from the last 60 days.') : table('rank low', [['Date'], ['Type'], ['Post'], ['Reach', 1], ['x usual', 1]], w.map(function (x) {
           var u = safeUrl(x.post.url), txt = ctx.clip(x.post.text || tname[x.post.type], 70), x0 = new Date(x.post.t);
-          return el('tr', null, el('td', { style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
+          return el('tr', null, el('td', { 'data-v': x0.toISOString(), style: 'font-family:var(--mono);white-space:nowrap' }, two(x0.getMonth() + 1) + '-' + two(x0.getDate())), el('td', null, tname[x.post.type]),
             el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, txt) : txt), el('td', { class: 'n' }, f0(x.post.reach)), el('td', { class: 'n' }, x.x.toFixed(1) + 'x'));
         }));
       });
@@ -492,7 +474,7 @@
     function fill(sec, icon, title, sub, aside, body) {
       sec.replaceChildren(el('div', { class: 'head' }, ico(icon), el('div', null, el('h2', null, title), el('p', null, sub)), aside && el('div', { class: 'aside' }, aside)), body);
     }
-    var inbox = window.MRInbox.mount({ el: el, acct: acct, call: call, toast: ctx.toast, safeUrl: safeUrl, clip: ctx.clip, fill: fill });
+    inbox = window.MRInbox.mount({ changed: function () { stripe.replaceChildren(facts()); }, el: el, acct: acct, call: call, toast: ctx.toast, safeUrl: safeUrl, clip: ctx.clip, fill: fill });
 
     var grid = el('div', { class: 'grid' });
     // Shown while the numbers are being fetched, so the page never looks empty or stuck.

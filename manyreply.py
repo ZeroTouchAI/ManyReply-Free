@@ -1851,6 +1851,13 @@ def legacy(keyword, url):
     print(f"{keyword} now sends {link}")
 
 
+def sync_all():
+    """The numbers, then who is waiting for a reply (only where inbox_snapshot.py exists: it saves names, so never in a public repo)."""
+    sync()
+    if (ROOT / "inbox_snapshot.py").exists():
+        subprocess.run([sys.executable, str(ROOT / "inbox_snapshot.py")], cwd=ROOT)
+
+
 def sync():
     """Pull everything measurable: DM funnel numbers per word, Instagram numbers per post, follower history."""
     posts = load(LEDGER, [])
@@ -2269,52 +2276,8 @@ MISSED_JS = """(() => {  // the red bar beside Schedule: days with no post. Work
   el.hidden = false;
 })();"""
 
-SORT_JS = """(() => {  // little up / down arrows in the column heads of the Repositories and older-words tables
-  document.querySelectorAll("[data-sortable]").forEach(card => {
-    const tables = [...card.querySelectorAll("table")];
-    if (!tables.length) return;
-    const body = t => t.tBodies[0] || t;
-    const rowsOf = t => [...body(t).rows].filter(r => !r.querySelector("th"));
-    const groupUp = rows => rows.reduce((gs, r) => { r.classList.contains("res-row") && gs.length ? gs[gs.length - 1].push(r) : gs.push([r]); return gs; }, []);
-    const first = groupUp(rowsOf(tables[0]));
-    const cap = first.length, groups = groupUp(tables.flatMap(rowsOf));
-    groups.forEach((g, i) => { g.order = i; });
-    const val = td => {
-      const t = (td ? td.textContent : "").replace(/^[\\u2606\\u2605\\s]+/, "").trim();
-      if (!t || /^[\\u2013-]$/.test(t)) return null;
-      const m = t.replace(/,/g, "").match(/^(\\d+(?:\\.\\d+)?)\\s*([KkMm])?$/);
-      return m ? parseFloat(m[1]) * ({k: 1e3, m: 1e6}[(m[2] || "").toLowerCase()] || 1) : t.toLowerCase();
-    };
-    const state = {col: -1, dir: 0};
-    const buttons = [];
-    const apply = () => {
-      const list = [...groups];
-      if (state.dir) {
-        const keyed = list.map(g => [g, val(g[0].cells[state.col])]);
-        keyed.sort(([a, x], [b, y]) => {
-          if (x === null || y === null) return (x === null) - (y === null) || a.order - b.order;
-          const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, {numeric: true});
-          return c * state.dir || a.order - b.order;
-        });
-        keyed.forEach(([g], i) => { list[i] = g; });
-      } else list.sort((a, b) => a.order - b.order);
-      list.forEach((g, i) => g.forEach(r => body(i < cap || !tables[1] ? tables[0] : tables[1]).appendChild(r)));
-      buttons.forEach(b => { const on = +b.dataset.col === state.col && +b.dataset.dir === state.dir; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    };
-    tables.forEach(t => [...t.rows[0].cells].forEach(th => {
-      const name = th.textContent.trim() || "column", box = document.createElement("span");
-      box.className = "sort";
-      [[1, "\\u25B2", "low to high"], [-1, "\\u25BC", "high to low"]].forEach(([dir, mark, words]) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.textContent = mark; b.dataset.col = th.cellIndex; b.dataset.dir = dir;
-        b.title = "Sort " + name + " " + words; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", "false");
-        b.onclick = () => { const same = state.col === th.cellIndex && state.dir === dir; state.col = same ? -1 : th.cellIndex; state.dir = same ? 0 : dir; apply(); };
-        buttons.push(b); box.appendChild(b);
-      });
-      th.appendChild(box);
-    }));
-  });
-})();"""
+# the same three files on every ManyReply dashboard: sort arrows, the bar over Posted, green / amber / red numbers, the message bell
+BOARD_JS, BOARD_CSS, BELL_JS = ((ROOT / f).read_text(encoding="utf-8") for f in ("board.js", "board.css", "bell.js"))
 
 DASH_CSS = """
 /* one full-width column of sections (the owner's choice; keep it). Layout: a navy sidebar, a strip of account facts on top, then cards on a two-column grid
@@ -2952,30 +2915,6 @@ DASH_JS = """
     out.replaceChildren(...choices);
   });
 })();
-(() => {  // colour cues for every table: zeros fade; in ranked tables the best of each column turns green
-  for (const td of document.querySelectorAll("td.n")) if (/^[-–]?$|^0([.]0+)?$/.test(td.textContent.trim())) td.classList.add("zero");
-  for (const td of document.querySelectorAll("table.wins td.n")) if (!td.classList.contains("zero")) td.classList.add("best");
-  // green = doing well, amber = in the middle, red = needs work. Each column is ranked against its own rows (best third / worst third);
-  // "x usual" is judged against your usual post instead (1.25x or more is green, under 0.75x is red).
-  for (const t of document.querySelectorAll("table.rank")) {
-    const rows = [...t.querySelectorAll("tr")].slice(1), head = t.querySelector("tr"), cols = rows[0] ? rows[0].children.length : 0;
-    for (let c = 0; c < cols; c++) {
-      const label = ((head.children[c] || {}).textContent || "").trim();
-      if (/^(Posts|Weeks)$/.test(label)) continue;
-      const cells = rows.map(r => r.children[c]).filter(td => td && td.classList.contains("n") && !td.closest("tr").querySelector("th"));
-      const val = td => parseFloat(td.textContent.replace(/,/g, "")), nums = cells.map(val).filter(Number.isFinite);
-      const lo = Math.min(...nums), hi = Math.max(...nums);
-      for (const td of cells) {
-        const v = val(td);
-        if (!Number.isFinite(v)) continue;
-        let k = "";
-        if (/x usual/i.test(label)) k = v >= 1.25 ? "best" : v < 0.75 ? "worst" : "mid";
-        else if (nums.length > 1 && hi > lo) { const f = (v - lo) / (hi - lo); k = f >= 2 / 3 ? "best" : f <= 1 / 3 ? "worst" : "mid"; }
-        if (k) td.classList.add(k);
-      }
-    }
-  }
-})();
 """
 
 
@@ -2999,7 +2938,7 @@ def dashboard():
         return f'<a href="{e(r["url"])}" target="_blank" rel="noopener">{text}</a>' if r.get("url") else text
 
     top_rows = "".join(
-        f"<tr><td style='font-family:var(--mono);white-space:nowrap'>{e(r['date'][5:])}</td>"
+        f"<tr><td data-v='{e(r['date'])}' style='font-family:var(--mono);white-space:nowrap'>{e(r['date'][5:])}</td>"
         f"<td>{'ManyReply carousel' if r.get('ours') else 'ManyReply Reel' if r.get('reel') else e((r.get('kind') or 'post').capitalize())}</td>"
         f"<td>{caption_link(r)}</td>"
         f"<td class='n'>{r.get('reach') or 0:,}</td><td class='n'>{round((r.get('reach') or 0) / med, 1) if med else '–'}x</td>"
@@ -3082,7 +3021,10 @@ def dashboard():
         st = max(hits, key=lambda q: q["date"]).get("stats", {}) if hits else None
         if not st:
             return ""
-        lead = f"<span class='lead'>{e(label.format(date=max(hits, key=lambda q: q['date'])['date'][:10]))}</span>" if label else ""
+        return chip_line(st, label and label.format(date=max(hits, key=lambda q: q["date"])["date"][:10]))
+
+    def chip_line(st, lead=""):
+        lead = f"<span class='lead'>{e(lead)}</span>" if lead else ""
         return "<div class='res'>" + lead + "".join(
             f"<span class='{'z' if not st.get(k) else 'win' if k in ('follows', 'shares', 'saves', 'keyword_comments', 'link_clicks') else ''}'>"
             f"{icon(ic)}<b>{st.get(k) or 0:,}</b> {t}</span>"
@@ -3209,7 +3151,7 @@ def dashboard():
                 f"<span class='r'>{star(p['repo']) if p.get('source') != 'app' else ''}{e(p['repo'].split('github.com/')[-1])}</span><span class='word'>{e(p['keyword'])}</span>"
                 f"<span class='t'>{e(p.get('topic', ''))}</span><span class='pill {e(p['status'])}'>{e(p['status'])}</span>"
                 f"{reach_chip(p)}{clicks(stat(p, 'link_clicks'))}"
-                f"<span class='ig'>{link(p.get('instagram_url'), 'Instagram') if p.get('instagram_url') else ''}</span></summary>"
+                f"<span class='ig'>{link(p.get('instagram_url'), 'Instagram') if p.get('instagram_url') else ''}</span>{chip_line(st) if st else ''}</summary>"
                 f"<dl>{rows}<dt>Repo</dt><dd>{link(p['repo'], p['repo'])}</dd></dl></details>")
 
     planned = [x for x in plan if x[2] == "planned"]
@@ -3305,8 +3247,24 @@ def dashboard():
                       + ". The next daily run retries it until it is live.") if missed else "")
                   + "</span></div>")
     sched_cards = "".join(sched_card(*x) for x in plan) or '<div class="empty">Nothing booked yet.</div>'
+    inbox = load(DATA / "inbox.json") or {}
+    waiting = [c for c in inbox.get("conversations", []) if c.get("waiting")]
+    def inbox_row(c):
+        who = e(c.get("name") or "@" + (c.get("username") or "someone"))
+        user = f' <span class="sub">@{e(c["username"])}</span>' if c.get("username") else ""
+        flag = '<span class="pill">Needs reply</span>' if c.get("waiting") else ""
+        when = e(str(c.get("when") or "")[:10])
+        link = c.get("url") if str(c.get("url") or "").startswith("http") else "https://www.instagram.com/direct/inbox/"
+        return f'<tr><td><a href="{e(link)}" target="_blank" rel="noopener"><b>{who}</b></a>{user}</td><td>{e(c.get("last") or "")}</td><td>{when}</td><td>{flag}</td></tr>'
+    inbox_rows = "".join(inbox_row(c) for c in inbox.get("conversations", [])[:30])
+    inbox_card = (f'<section class="card" id="inbox" style="margin-bottom:18px">'
+                  + head("chat", "Inbox", f"{len(waiting)} waiting for your reply" if waiting else "Nobody is waiting for you right now",
+                         '<a class="dashbtn" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Open Instagram inbox</a>')
+                  + '<div class="inbox-body">' + five(inbox_rows, "<tr>", lambda r: f'<div class="scroll"><table><tr><th>Person</th><th>Last message</th><th>Date</th><th></th></tr>{r}</table></div>',
+                       "Messages people send you show up here.")
+                  + '</div><p class="note">' + (f'Saved {e(str(inbox["updated"])[:16].replace("T", " "))} UTC, with each refresh. Reply to people in Instagram.' if inbox.get("updated") else "") + '</p></section>')
     nav = "".join(f'<a href="#{a}"{" class=on" if a == "top" else ""}>{icon(i)}{t}</a>' for a, i, t in (
-        ("top", "home", "Dashboard"), ("schedule", "calendar", "Schedule"), ("posts", "file", "Posted"),
+        ("top", "home", "Dashboard"), ("inbox", "chat", "Inbox"), ("schedule", "calendar", "Schedule"), ("posts", "file", "Posted"),
         ("analytics", "bars", "Analytics"), ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("growth", "trend", "Growth"),
         ("upnext", "list", "Up Next"), ("apps", "repo", "My Apps"), ("working", "star", "What's Working"), ("topics-card", "search", "Search Topics"),
         ("repos", "repo", "Repositories"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []),
@@ -3316,7 +3274,7 @@ def dashboard():
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ManyReply Dashboard</title>{FAVICON}
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>{DASH_CSS}</style>
+<style>{DASH_CSS}{BOARD_CSS}</style>
 <script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head><body>
 <div class="app">
 <aside class="side"><a class="brand" href="#top">{LOGO}<span>Many<b>Reply</b></span></a>
@@ -3324,11 +3282,13 @@ def dashboard():
 <div class="promo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><b>Automate. Engage. Grow.</b><p>Find great GitHub repos, turn them into Instagram posts, and turn comments into new followers.</p></div></aside>
 <div class="main" id="top">
 <div class="topbar"><div class="facts">
+<a class="fact bell{" has" if waiting else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages waiting for your reply"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if waiting else " hidden"}>{len(waiting)}</i></span><div><b>Messages</b><span>{f"{len(waiting)} to answer" if waiting else "All answered"}</span></div></a>
 <button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button>
 <div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b><a class="acct" href="https://www.instagram.com/{e(cfg['handle'])}/" target="_blank" rel="noopener">@{e(cfg['handle'])}</a></b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
 {reach_fact}
 <button type="button" class="fact theme" id="refresh" title="Pull the latest numbers now (free, about 2 minutes)">{icon("clock")}<div><b>Last updated</b><span id="refresh-note">{local_now():%b %d, %I:%M %p} ET · Update now</span></div></button>
 {tools_fact}</div></div>
+{inbox_card}
 <div class="grid">
 <div class="col">
 <section class="card" id="schedule" style="grid-area:sched">{head("clock", "Schedule", f"What goes out next, in your local time ({local_now():%Z})", missed_bar)}
@@ -3339,7 +3299,7 @@ def dashboard():
 <div class="scroll"><table class="rank"><tr><th>Type</th><th class="n">Posts</th><th class="n">Avg reach</th><th class="n">Avg views</th><th class="n">Saves</th><th class="n">Shares</th><th class="n">Follows</th></tr>{compare_rows}</table></div></section>
 <section class="card" id="top-posts" style="grid-area:top">{head("star", "Top posts", "Your 10 best posts of the last 60 days by reach. The x column is reach against your usual post: copy what the top ones have in common.")}
 {five(top_rows, "<tr>", lambda r: table('<th>Date</th><th>Type</th><th>Post</th><th class="n">Reach</th><th class="n">x usual</th><th class="n">Saves</th><th class="n">Sends</th><th class="n">Follows</th>')(r).replace("<table>", "<table class='rank'>", 1), "Shows up once posts have numbers.")}</section>
-<section class="card" id="posts" style="grid-area:posts">{head("file", "Posted", "What went out, newest first. Click a line for its details; a red number means people clicked the link.")}
+<section class="card" id="posts" style="grid-area:posts">{head("file", "Posted", "What went out, newest first. Green is your best numbers, red your lowest. Use the arrows to sort, or click a line for its details.")}
 {posts_html}</section>
 <section class="card" id="topics-card" style="grid-area:topics">{head("search", "Search topics", "What it searches GitHub for. The higher a topic sits, the more its repos are favoured.")}
 <ul class="topics" id="topics">{topics}</ul>
@@ -3407,8 +3367,9 @@ def dashboard():
 }})();</script>
 <script>window.POST_DAYS = {json.dumps(sorted(d.isoformat() for d in posted_days(posts)))}; window.SCHED_TZ = {json.dumps(cfg.get("timezone"))}; window.LAST_SLOT = {json.dumps(max(cfg.get("post_times") or [""]) or None)};</script>
 <script>{MISSED_JS}</script>
-<script>{SORT_JS}</script>
 <script>{DASH_JS}</script>
+<script>{BELL_JS}</script>
+<script>{BOARD_JS}</script>
 </body></html>
 """
     (ROOT / "site" / "dashboard").mkdir(parents=True, exist_ok=True)
@@ -3552,7 +3513,7 @@ if __name__ == "__main__":
         import writer
         sys.exit({"setup": writer.setup, "write": writer.write_cmd, "daily": writer.daily}[cmd](args))
     elif cmd in ("due", "discover", "sync", "dashboard", "refresh-dms", "telegram", "review", "topics", "doctor", "services") and not args:
-        sys.exit({"due": due, "discover": discover, "sync": sync, "dashboard": dashboard, "topics": pull_topics,
+        sys.exit({"due": due, "discover": discover, "sync": sync_all, "dashboard": dashboard, "topics": pull_topics,
                   "refresh-dms": refresh_dms, "telegram": telegram, "review": review, "doctor": doctor, "services": services_button}[cmd]())
     else:
         sys.exit(__doc__)

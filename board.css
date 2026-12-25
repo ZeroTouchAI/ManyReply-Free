@@ -1,0 +1,39 @@
+/* board.js: sort arrows, the bar over Posted, green / amber / red numbers, the message bell */
+:root .sort{display:inline-flex;flex-direction:column;margin-left:3px;vertical-align:middle;line-height:1}
+:root .sort button{all:unset;cursor:pointer;font-size:9px;line-height:11px;padding:0 3px;color:var(--muted);opacity:.7}
+:root .sort button::before{content:"▲"}:root .sort button[data-dir="-1"]::before{content:"▼"}
+:root .sort button:hover,:root .sort button.on{color:var(--accent);opacity:1}
+:root .sort button:focus-visible,:root .sortbar .pick:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
+:root th{white-space:nowrap}
+:root .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:12px}
+:root .sortbar .lead{color:var(--muted);font-weight:600;margin-right:4px}
+:root .sortbar .by,:root .sortbar>.pick{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:4px 4px 4px 9px}
+:root .sortbar>.pick{padding-right:9px}
+:root .sortbar .pick{appearance:none;font:600 12px/1.6 var(--body);color:var(--fg);cursor:pointer}
+:root .sortbar .by .pick{border:0;background:none;padding:0}
+:root .sortbar .pick:hover,:root .sortbar>.pick.on,:root .sortbar .by:has(.on) .pick{color:var(--accent)}
+:root .sortbar>.pick.on,:root .sortbar .by:has(.on){border-color:var(--accent)}
+:root td.best,:root .res span.best{background:color-mix(in srgb,var(--good) 16%,transparent)}
+:root td.mid,:root .res span.mid{background:color-mix(in srgb,var(--warn) 13%,transparent)}
+:root td.worst,:root .res span.worst{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+:root td.best,:root .res span.best b{color:var(--good);font-weight:800}
+:root td.mid,:root .res span.mid b{color:var(--warn);font-weight:700}
+:root td.worst,:root .res span.worst b{color:var(--bad);font-weight:700}
+:root .res span.best{border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+:root .res span.mid{border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+:root .res span.worst{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+:root td.zero{opacity:.6}:root td.worst.zero{opacity:1}
+:root .fact.bell{text-decoration:none;color:inherit}
+:root .fact.bell .ring{position:relative;display:inline-flex}
+:root .fact.bell .ring i{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/18px var(--body);text-align:center}
+:root .fact.bell .ring i[hidden]{display:none}
+:root .fact.bell.has svg{color:var(--accent)}
+:root .acct{color:inherit;text-decoration:none}:root .acct:hover,:root .acct:focus-visible{color:var(--accent);text-decoration:underline}
+:root .post summary .res{grid-column:2/-1;flex-wrap:wrap;overflow:visible;margin-top:0}
+@media (max-width:900px){:root .post summary .res{grid-column:1/-1}:root .sortbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}:root .sortbar>*{flex:none}}
+:root .rch.best{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+:root .rch.mid{background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn)}
+:root .rch.worst{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+:root .clk.hot{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+:root .facts .fact{padding:12px 14px;gap:10px}
+:root .facts .fact.bell{gap:18px}
