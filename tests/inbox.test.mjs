@@ -52,3 +52,18 @@ test('the bell counts conversations you have not opened, not ones you have not a
   assert.equal(I.unreadOf([{ unreadCount: 3, waiting: true }, { unreadCount: 0, waiting: true }, { waiting: true }, { unreadCount: 1, waiting: false }]), 2);
   assert.equal(I.unreadOf([]), 0);
 });
+
+test('a comment is new until it is read or answered, and replies from other people count too', () => {
+  const me = { isOwner: true }, at = (h) => new Date(Date.UTC(2026, 11, 25, h)).toISOString();
+  const rows = I.commentRows({ id: 'p' }, { _id: 'a' }, [
+    { id: '1', from: {}, createdTime: at(1) }, { id: '2', from: {}, createdTime: at(2), replies: [{ id: '2a', from: me, createdTime: at(3) }, { id: '2b', from: {}, createdTime: at(4) }] },
+    { id: '3', from: me, createdTime: at(5) }, { id: '4', from: {}, createdTime: at(6), isHidden: true }]);
+  const marks = { since: Date.parse(at(0)), ids: {} }, fresh = () => rows.filter((x) => I.isNew(x, marks)).map((x) => x.c.id);
+  assert.deepEqual(rows.map((x) => x.c.id + '>' + x.to), ['1>1', '2>2', '2b>2']);
+  assert.deepEqual(fresh(), ['1', '2b']); marks.ids['1'] = 1; assert.deepEqual(fresh(), ['2b']); marks.since = Date.parse(at(4)); assert.deepEqual(fresh(), []);
+});
+
+test('the bell names what is waiting and never says all read while half is unknown', () => {
+  assert.equal(I.bellText(2, 1), '2 messages, 1 comment'); assert.equal(I.bellText(0, 3), '3 comments'); assert.equal(I.bellText(0, 0), 'All read');
+  assert.equal(I.bellText(null, 0), null); assert.equal(I.bellText(0, null), null); assert.equal(I.bellText(null, 2), '2 comments');
+});

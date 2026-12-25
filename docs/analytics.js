@@ -280,15 +280,6 @@
     return { rows, max: all.reduce((m, c) => Math.max(m, c.avgReach), 0), best: all.slice().sort((a, b) => b.avgReach - a.avgReach)[0] || null, posts: ps.length };
   }
 
-  /** Short, medium and long captions against average reach, saves and sends. */
-  function captionLength(posts, now) {
-    const ps = settled(posts, now);
-    return [['Short (under 80 characters)', 0, 80], ['Medium (80 to 250)', 80, 250], ['Long (250 or more)', 250, Infinity]].map(([label, lo, hi]) => {
-      const e = ps.filter((p) => p.text.length >= lo && p.text.length < hi);
-      return { label, posts: e.length, avgReach: avg(e, (p) => p.reach), avgSaves: avg(e, (p) => p.saves), avgShares: avg(e, (p) => p.shares) };
-    });
-  }
-
   /** Hashtags used on at least two posts, best average reach first. */
   function hashtags(posts, now, n) {
     const ps = settled(posts, now), m = new Map();
@@ -378,5 +369,5 @@
   return { DAY, PERIODS, TYPE_LABEL, num, iso, fmt, classify, normalizePost, needsAnalyticsAccess, fetchPosts, fetchFollowers, fetchReach, load,
            totals, period, delta, followersChange, topPosts, perfByType, growth, wordsByPost, postWords, wordsWorking, whenWorks,
            followersOn, followerWindow, windowStats, tileWindows, whatsWorking, olderWords, TYPE_NAME,
-           normalizeScheduled, fetchScheduled, timeGrid, captionLength, hashtags, rhythm, worstPosts, wordFunnel, linkClicks, unusedWords, goalProgress };
+           normalizeScheduled, fetchScheduled, timeGrid, hashtags, rhythm, worstPosts, wordFunnel, linkClicks, unusedWords, goalProgress };
 });

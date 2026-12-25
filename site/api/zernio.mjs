@@ -1,8 +1,8 @@
 // The page's only way to Zernio (inbox.js, extras.js). middleware.js asks for the password first; this adds the key, which never reaches the browser.
 const id = '[\\w.:~%-]+';
 const ALLOW = {
-  GET: ['accounts', 'inbox/conversations', `inbox/conversations/${id}/messages`, `accounts/${id}/posts`, 'comment-automations'],
-  POST: [`inbox/conversations/${id}/(messages|read)`, 'comment-automations'],
+  GET: ['accounts', 'inbox/conversations', `inbox/conversations/${id}/messages`, `accounts/${id}/posts`, 'comment-automations', 'inbox/comments', `inbox/comments/${id}`],
+  POST: [`inbox/conversations/${id}/(messages|read)`, 'comment-automations', `inbox/comments/${id}`], // the last one posts a public reply
   PATCH: [`comment-automations/${id}`], // pause a word or switch it back on
 };
 const say = (status, error) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });

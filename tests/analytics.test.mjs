@@ -138,12 +138,11 @@ test("what's working groups by type, weekday, time and word; older words skip re
   assert.deepEqual(A.olderWords(autos, posts, NOW, 5).map((x) => x.word), ['A']);
 });
 
-test('extra views: grid, captions, hashtags, rhythm, worst posts, funnel, links, unused words, goal', async () => {
+test('extra views: grid, hashtags, rhythm, worst posts, funnel, links, unused words, goal', async () => {
   const now = Date.parse('2026-11-16T12:00:00Z'), D = A.DAY;
   const mk = (i, reach, text) => ({ id: 'p' + i, platformPostId: 'x' + i, t: now - (4 + i * 3) * D, type: 'photo', text, reach, views: reach, likes: 0, comments: 0, saves: 1, shares: 0, follows: 0, clicks: 0 });
   const posts = [mk(0, 100, '#a #b short'), mk(1, 300, '#a ' + 'x'.repeat(120)), mk(2, 50, '#b #a ' + 'y'.repeat(300)), mk(3, 500, 'plain'), mk(4, 10, 'plain two')];
   const g = A.timeGrid(posts, now); assert.equal(g.rows.length, 7); assert.equal(g.posts, 5); assert.ok(g.max >= 500 / 1 || g.max > 0);
-  const c = A.captionLength(posts, now); assert.deepEqual(c.map((x) => x.posts), [3, 1, 1]);
   const h = A.hashtags(posts, now); assert.equal(h[0].tag, '#a'); assert.equal(h[0].posts, 3); assert.equal(h.find((x) => x.tag === '#b').posts, 2);
   const r = A.rhythm(posts, now, 12); assert.equal(r.buckets.reduce((s, b) => s + b.weeks, 0), 12); assert.ok(r.perWeek > 0);
   const w = A.worstPosts(posts, now, 60, 2); assert.deepEqual(w.map((x) => x.post.reach), [10, 50]); assert.deepEqual(A.worstPosts(posts.slice(0, 3), now, 60, 2), []);

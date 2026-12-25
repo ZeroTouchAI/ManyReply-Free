@@ -32,6 +32,12 @@
     return { buckets, perWeek: byWeek.reduce((s, w) => s + w.posts, 0) / weeks };
   }
 
+  /** Live words on a post more than a week old that nobody has commented. A post too old to be in the list goes by the day its word was made. */
+  function unusedWords(autos, posts, now) {
+    const when = new Map(posts.map((p) => [p.id, p.createdTime]));
+    return autos.filter((a) => a.isActive !== false && a.platformPostId && !((a.stats || {}).triggered > 0) && Date.parse(when.get(a.platformPostId) || a.createdAt) <= now - 7 * DAY);
+  }
+
   const n0 = (v) => Math.round(v).toLocaleString('en-US'), n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-US');
 
   /** o: {el, fill, toast}. Draws Goal and Posting rhythm into their cards. */
@@ -81,8 +87,10 @@
     const el = o.el, MR = window.MR, sec = document.getElementById('comment-words');
     if (!sec) return;
     const SUB = 'Make a word and connect it to a link: people who comment it get the link by DM. The words on your posts are here too, to pause or switch back on.';
+    const none = document.getElementById('unused'), NONE = 'Live words on posts over a week old that nobody has commented. Pause them, or ask for the word more clearly in the next post.';
+    if (o.error && none) o.fill(none, 'chat', 'Words nobody used', NONE, null, el('div', { class: 'empty' }, 'Your live words could not be loaded. ' + o.error.message));
     if (o.error) return o.fill(sec, 'chat', 'Comment words', SUB, null, el('div', { class: 'empty' }, 'Your live words could not be loaded. ' + o.error.message));
-    let autos = [], posts = [], open = false, all = false, busy = false;
+    let autos = [], posts = [], open = false, all = false, allUnused = false, busy = false;
     const form = MR.defaults(o.account);
     form.scope = 'any'; form.words = '';
     const taken = () => new Set([...document.querySelectorAll('#words .word')].map((n) => n.textContent.trim().toUpperCase()).concat(autos.flatMap((a) => (a.keywords || []).map((k) => k.toUpperCase()))));
@@ -130,7 +138,15 @@
         el('td', null, a.platformPostId || a.postId ? MR.clip(a.postTitle || 'One post', 40) : 'Any post'), [s.comments, s.dms, s.clicks].map((v) => el('td', { class: 'n' }, n0(v))),
         el('td', null, el('span', { class: 'pill ' + (on ? 'live' : 'waiting') }, on ? 'live' : 'paused')), el('td', { class: 'n' }, flip));
     }
+    function drawUnused() {
+      if (!none) return;
+      const u = unusedWords(autos, posts, Date.now());
+      o.fill(none, 'chat', 'Words nobody used', NONE, null, !u.length ? el('div', { class: 'empty' }, 'Every live word has been used at least once. Nice.') :
+        el('div', null, el('div', { class: 'scroll' }, el('table', null, el('tr', null, ['Word', 'Works on'].map((t) => el('th', null, t)), ['Comments', 'DMs', 'Clicks'].map((t) => el('th', { class: 'n' }, t)), el('th', null, 'Status'), el('th', null, '')), (allUnused ? u : u.slice(0, 5)).map(row))),
+          u.length > 5 && el('button', { class: 'dashbtn morewords', type: 'button', onclick: () => { allUnused = !allUnused; drawUnused(); } }, allUnused ? 'Show fewer' : 'Show ' + (u.length - 5) + ' more')));
+    }
     function draw() {
+      drawUnused();
       const shown = all ? autos : autos.slice(0, 5);
       const list = !autos.length ? el('div', { class: 'empty' }, 'No words yet. Press New word to make the first one.') :
         el('div', null, el('div', { class: 'scroll' }, el('table', null, el('tr', null, ['Word', 'Works on'].map((t) => el('th', null, t)), ['Comments', 'DMs', 'Clicks'].map((t) => el('th', { class: 'n' }, t)), el('th', null, 'Status'), el('th', null, '')), shown.map(row))),
@@ -140,5 +156,5 @@
     load().then(draw, (e) => { o.error = e; words(o); });
   }
 
-  return { goalProgress, rhythm, numbers, words };
+  return { goalProgress, rhythm, unusedWords, numbers, words };
 });

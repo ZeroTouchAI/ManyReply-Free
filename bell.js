@@ -36,7 +36,7 @@
   const ring = () => {
     const n = box ? box.unread() : null, i = bell.querySelector("i");
     bell.classList.toggle("has", n > 0); i.hidden = !n; i.textContent = n || "";
-    bell.querySelector(":scope > div > span").textContent = n == null ? (box && box.failed() ? "Inbox not available" : "Checking…") : n ? n + " unread" : "All read";
+    bell.querySelector(":scope > div > span").textContent = n == null ? (box && box.failed() ? "Inbox not available" : "Checking…") : box.bellText();
   };
   bell.addEventListener("click", e => { if (box) { e.preventDefault(); box.showUnread(); } });
   (async () => {
@@ -52,7 +52,7 @@
     // with no account there is nothing to ask for: every call gives the same answer, and the saved messages show
     box = window.MRInbox.mount({ el, fill, toast, saved, accts, acct: accts[0], call: first ? async () => { throw first; } : call, changed: () => ring(),
       safeUrl: u => (/^https:\/\//i.test(u || "") ? u : ""), clip: (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s) });
-    slot.replaceWith(box.inboxCard()); box.inboxCard().after(box.repliesCard());
+    slot.replaceWith(box.inboxCard()); box.inboxCard().after(box.commentsCard(), box.repliesCard());
     box.load();
     if (window.MRExtras) window.MRExtras.words({ el, fill, toast, call, error: first, account: ig && { _id: ig._id, profileId: ig.profile, username: ig.username } });
   })();

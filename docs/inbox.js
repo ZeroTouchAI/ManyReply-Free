@@ -55,12 +55,109 @@
   }
 
   // ------------------------------------------------------------------ the page part (browser only)
-  var K = { replies: 'mrdm.replies', contacts: function (acct) { return 'mrdm.contacts.' + acct; }, seen: function (acct) { return 'mrdm.seen.' + acct; } };
+  var K = { replies: 'mrdm.replies', contacts: function (acct) { return 'mrdm.contacts.' + acct; }, seen: function (acct) { return 'mrdm.seen.' + acct; }, comments: function (acct) { return 'mrdm.comments.' + acct; } };
   function read(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
+  /** One row per comment from somebody else, their replies further down a thread included. mine = your answers that came after it. */
+  function commentRows(post, acct, comments) {
+    var own = function (x) { return !!(x.from && x.from.isOwner); }, rows = [];
+    (comments || []).forEach(function (c) {
+      var answers = (c.replies || []).filter(own);
+      if (!own(c) && !c.isHidden) rows.push({ c: c, to: c.id, post: post, acct: acct, mine: answers });
+      (c.replies || []).forEach(function (r) {
+        if (own(r) || r.isHidden) return;
+        rows.push({ c: r, to: c.id, post: post, acct: acct, mine: answers.filter(function (a) { return Date.parse(a.createdTime) > Date.parse(r.createdTime); }) });
+      });
+    });
+    return rows;
+  }
+  /** Not read yet: newer than the starting day, not marked as read, and not answered (you cannot answer what you have not read). */
+  function isNew(x, marks) { return !x.mine.length && !marks.ids[x.c.id] && Date.parse(x.c.createdTime) > marks.since; }
+
+  /** The Comments card: public comments on your posts. Zernio does not know which ones you read, so this browser remembers. */
+  function mountComments(o, acctId, accts, problem) {
+    var el = o.el, enc = encodeURIComponent, sec = el('section', { class: 'card', id: 'comments' });
+    var st = { list: null, err: null, busy: false, only: false, reply: null, draft: '', sending: false };
+    var marks = read(K.comments(acctId), null);
+    // the first time, only the last 7 days count as new, so years of old comments do not ring the bell
+    if (!marks) { marks = { since: Date.now() - 7 * 864e5, ids: {} }; write(K.comments(acctId), marks); }
+    var fresh = function (x) { return isNew(x, marks); };
+    var unread = function () { return st.list ? st.list.filter(fresh).length : null; };
+    function mark(rows) { rows.forEach(function (x) { marks.ids[x.c.id] = 1; }); write(K.comments(acctId), marks); draw(); o.changed(); }
+
+    async function load() {
+      if (st.busy) return;
+      st.busy = true; st.err = null; draw();
+      try {
+        var posts = [].concat.apply([], await Promise.all(accts.map(async function (a) {
+          var r = await o.call('GET', '/inbox/comments?accountId=' + enc(a._id) + '&platform=' + a.platform + '&minComments=1&limit=50');
+          // ponytail: the 12 newest posts with comments on each account; walk nextCursor if older threads matter
+          return ((r && r.data) || []).sort(function (x, y) { return Date.parse(y.createdTime) - Date.parse(x.createdTime); }).slice(0, 12).map(function (p) { return { p: p, a: a }; });
+        }))), rows = [];
+        while (posts.length) { // five at a time, so Zernio is not flooded
+          rows = rows.concat.apply(rows, await Promise.all(posts.splice(0, 5).map(async function (x) {
+            var t = await o.call('GET', '/inbox/comments/' + enc(x.p.id) + '?accountId=' + enc(x.a._id) + '&limit=50');
+            return commentRows(x.p, x.a, t && t.comments);
+          })));
+        }
+        st.list = rows.sort(function (a, b) { return Date.parse(b.c.createdTime) - Date.parse(a.c.createdTime); });
+      } catch (e) { st.err = e; }
+      st.busy = false; draw(); o.changed();
+    }
+    async function send(x) {
+      var text = st.draft.trim(); if (!text || st.sending) return;
+      st.sending = true; draw();
+      try {
+        await o.call('POST', '/inbox/comments/' + enc(x.post.id), { accountId: x.acct._id, commentId: x.to, message: text });
+        x.mine.push({ message: text }); st.reply = null; st.draft = ''; o.toast('Reply posted');
+      } catch (e) { o.toast((e && e.message) || 'Could not post that.'); }
+      st.sending = false; draw(); o.changed();
+    }
+    function row(x) {
+      var who = x.c.from || {}, link = o.safeUrl(x.post.permalink), pic = o.safeUrl(x.post.picture), title = o.clip(x.post.content || 'this post', 60), isnew = fresh(x);
+      return el('li', { class: isnew ? 'new' : null }, pic ? el('img', { src: pic, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div', { class: 'nopic' }),
+        el('div', { class: 'cbody' },
+          el('p', { class: 'cwho' }, el('b', null, who.username ? '@' + who.username : who.name || 'Someone'), el('span', null, (x.acct.platform === 'facebook' ? 'Facebook' : 'Instagram') + ', ' + ago(x.c.createdTime, Date.now())), isnew && el('i', { class: 'newtag' }, 'New')),
+          el('p', { class: 'ctext' }, x.c.message || '(a picture or sticker)'),
+          el('p', { class: 'con' }, 'On ', link ? el('a', { href: link, target: '_blank', rel: 'noopener' }, title) : title),
+          x.mine.map(function (r) { return el('p', { class: 'cmine' }, el('b', null, 'You: '), r.message); }),
+          st.reply === x ? el('div', { class: 'ibform' }, el('textarea', { class: 'ibcompose', rows: 2, maxlength: 1000, 'aria-label': 'Your public reply', placeholder: 'Your public reply', value: st.draft, oninput: function (e) { st.draft = e.target.value; } }),
+            el('div', { class: 'ibrow' }, el('button', { class: 'dashbtn', type: 'button', onclick: function () { st.reply = null; draw(); } }, 'Cancel'),
+              el('button', { class: 'dashbtn primary', type: 'button', disabled: st.sending, onclick: function () { send(x); } }, st.sending ? 'Posting…' : 'Post reply')))
+            : el('div', { class: 'ibrow' }, isnew && el('button', { class: 'dashbtn', type: 'button', onclick: function () { mark([x]); } }, 'Mark as read'),
+              x.c.canReply !== false && el('button', { class: 'dashbtn', type: 'button', onclick: function () { st.reply = x; st.draft = ''; mark([x]); var t = sec.querySelector('textarea'); if (t) t.focus(); } }, 'Reply'))));
+    }
+    function draw() {
+      var body, all = st.list || [], n = unread();
+      if (st.err) body = problem(st.err, load);
+      else if (!st.list) body = el('div', { class: 'skeleton' });
+      else {
+        var shown = st.only ? all.filter(function (x) { return fresh(x) || st.reply === x; }) : all;
+        var tab = function (on, text) { return el('button', { type: 'button', class: 'dashbtn' + (st.only === on ? ' on' : ''), 'aria-pressed': String(st.only === on), onclick: function () { st.only = on; draw(); } }, text); };
+        body = el('div', null, el('div', { class: 'ibfilter' }, tab(false, 'All ' + all.length), tab(true, 'Unread ' + n)),
+          !shown.length ? el('div', { class: 'empty' }, all.length ? 'Nothing unread. You have read every comment.' : 'No comments yet. New ones show here with the post they came from.') :
+            el('ul', { class: 'comments' }, shown.slice(0, 60).map(row)));
+      }
+      var was = sec.querySelector('.comments'), top = was ? was.scrollTop : 0;
+      o.fill(sec, 'chat', 'Comments', 'What people wrote under your posts, and which post. Your reply is public. New comments can take up to 10 minutes to show.',
+        [n > 0 && el('button', { class: 'dashbtn', type: 'button', onclick: function () { mark(all.filter(fresh)); } }, 'Mark all read'), ' ',
+          el('button', { class: 'dashbtn', type: 'button', disabled: st.busy, onclick: load }, st.busy ? 'Loading…' : 'Refresh')], body);
+      var list = sec.querySelector('.comments'); if (list) list.scrollTop = top;
+    }
+    draw();
+    return { card: sec, load: load, unread: unread, failed: function () { return !!st.err; }, show: function () { st.only = true; draw(); sec.scrollIntoView({ behavior: 'smooth' }); } };
+  }
+
+  /** What the bell says: "2 messages, 1 comment". null = one of them is not known yet and the other has nothing, so it cannot say "All read". */
+  function bellText(m, c) {
+    var n = function (v, w) { return v ? v + ' ' + w + (v === 1 ? '' : 's') : ''; };
+    return !m && !c && (m == null || c == null) ? null : [n(m, 'message'), n(c, 'comment')].filter(Boolean).join(', ') || 'All read';
+  }
+
   /** o = { el, call, acct, toast, safeUrl, clip, fill, changed } from the dashboard, plus accts (when there is more than Instagram) and saved (the last
-   *  saved list, shown when the live one cannot be read). Returns { inboxCard, repliesCard, load, unread, showUnread, failed }. */
+   *  saved list, shown when the live one cannot be read). Returns { inboxCard, commentsCard, repliesCard, load, unread, bellText, showUnread, failed }.
+   *  unread and showUnread cover messages and comments together. */
   function mount(o) {
     var el = o.el, acct = o.acct, acctId = acct._id || acct.id, accts = o.accts || [{ _id: acctId, platform: 'instagram' }];
     var many = accts.length > 1, where = many ? 'Instagram and Facebook' : 'Instagram';
@@ -79,10 +176,11 @@
       return el('div', { class: 'empty' }, 'Could not load this: ' + ((err && err.message) || err) + ' ', el('button', { class: 'dashbtn', type: 'button', onclick: again }, 'Try again'));
     }
 
+    var talk = mountComments(o, acctId, accts, problem);
     var checked = 0;
     document.addEventListener('visibilitychange', function () { if (!document.hidden && inboxSec.isConnected && now() - checked > 3e5) load(); }); // back on the page: look again
     async function load() {
-      checked = now();
+      checked = now(); talk.load();
       st.loading = true; st.err = null; draw();
       try {
         var lists = await Promise.all(accts.map(async function (a) {
@@ -121,7 +219,8 @@
     function waiting() { return st.convos.filter(function (c) { return c.waiting; }).length; }
     /** For the bell: how many conversations you have not opened yet, or null while that is not known. */
     function unread() { return st.convos ? unreadOf(st.convos) : null; }
-    function showUnread() { st.unread = unread() > 0; st.waiting = false; st.tag = ''; draw(); inboxSec.scrollIntoView({ behavior: 'smooth' }); }
+    function total() { var m = unread(), c = talk.unread(); return bellText(m, c) && (m || 0) + (c || 0); }
+    function showUnread() { if (!unread() && talk.unread()) return talk.show(); st.unread = unread() > 0; st.waiting = false; st.tag = ''; draw(); inboxSec.scrollIntoView({ behavior: 'smooth' }); }
     async function open(c) {
       st.sel = c; st.msgs = null; st.msgErr = null; draft = ''; draw();
       if (st.saved) return;
@@ -235,8 +334,8 @@
     }
 
     drawReplies(); draw();
-    return { inboxCard: function () { return inboxSec; }, repliesCard: function () { return repliesSec; }, load: load, unread: unread, failed: function () { return !!st.err; }, showUnread: showUnread };
+    return { inboxCard: function () { return inboxSec; }, commentsCard: function () { return talk.card; }, repliesCard: function () { return repliesSec; }, load: load, unread: total, bellText: function () { return bellText(unread(), talk.unread()); }, failed: function () { return !!st.err || talk.failed(); }, showUnread: showUnread };
   }
 
-  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, needsReply: needsReply, unreadOf: unreadOf, messageText: messageText, mount: mount };
+  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, needsReply: needsReply, unreadOf: unreadOf, messageText: messageText, commentRows: commentRows, isNew: isNew, bellText: bellText, mount: mount };
 });

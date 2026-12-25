@@ -20,8 +20,11 @@ test('the inbox function only lets our page do inbox things, and keeps the key t
     const ok = await GET(ask('/inbox/conversations?accountId=a&limit=50'));
     assert.equal(ok.status, 200); assert.ok(!(await ok.text()).includes('test-key'));
     assert.equal((await POST(ask('/inbox/conversations/c1/read', 'POST'))).status, 200);
+    assert.equal((await GET(ask('/inbox/comments/p1?accountId=a'))).status, 200);
+    assert.equal((await POST(ask('/inbox/comments/p1', 'POST'))).status, 200);
+    assert.equal((await POST(ask('/inbox/comments/p1/c1/private-reply', 'POST'))).status, 403);
     assert.equal((await PATCH(ask('/comment-automations/a1', 'PATCH'))).status, 200);
     assert.equal((await POST(ask('/comment-automations', 'POST'))).status, 200);
-    assert.deepEqual(sent.map((x) => x[0]), ['GET', 'POST', 'PATCH', 'POST']); assert.equal(sent[0][2], 'Bearer test-key');
+    assert.deepEqual(sent.map((x) => x[0]), ['GET', 'POST', 'GET', 'POST', 'PATCH', 'POST']); assert.equal(sent[0][2], 'Bearer test-key');
   } finally { globalThis.fetch = real; delete process.env.ZERNIO_API_KEY; }
 });

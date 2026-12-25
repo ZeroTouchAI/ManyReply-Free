@@ -3259,10 +3259,10 @@ def dashboard():
                   + json.dumps(inbox.get("conversations", []), ensure_ascii=False).replace("<", "\\u003c") + ';</script>')
     nav = "".join(f'<a href="#{a}"{" class=on" if a == "top" else ""}>{icon(i)}{t}</a>' for a, i, t in (
         ("top", "home", "Dashboard"), ("goal", "star", "Goal"), ("analytics", "bars", "Analytics"), ("schedule", "calendar", "Schedule"),
-        ("inbox", "chat", "Inbox"), ("replies", "file", "Saved Replies"), ("growth", "trend", "Growth"), ("rhythm", "trend", "Posting Rhythm"),
+        ("inbox", "chat", "Inbox"), ("comments", "chat", "Comments"), ("replies", "file", "Saved Replies"), ("growth", "trend", "Growth"), ("rhythm", "trend", "Posting Rhythm"),
         ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("posts", "file", "Posted"), ("apps", "repo", "My Apps"),
         ("working", "star", "What's Working"), ("styles", "image", "Current Styles"), ("upnext", "list", "Up Next"), ("topics-card", "search", "Search Topics"),
-        ("repos", "repo", "Repositories"), ("comment-words", "chat", "Comment Words"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []), ("words", "file", "Word Repository")))
+        ("repos", "repo", "Repositories"), ("comment-words", "chat", "Comment Words"), ("unused", "chat", "Words Nobody Used"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []), ("words", "file", "Word Repository")))
     tools_fact = (f'<a class="fact" href="{e(cfg["tools_url"])}">{icon("link")}<div><b>Tools</b><span>Public page</span></div></a>'
                   if cfg.get("tools_url") else "")
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ManyReply Dashboard</title>{FAVICON}
@@ -3276,7 +3276,7 @@ def dashboard():
 <div class="promo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><b>Automate. Engage. Grow.</b><p>Find great GitHub repos, turn them into Instagram posts, and turn comments into new followers.</p></div></aside>
 <div class="main" id="top">
 <div class="topbar"><div class="facts">
-<a class="fact bell{" has" if unread else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages you have not opened"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if unread else " hidden"}>{unread}</i></span><div><b>Messages</b><span>{f"{unread} unread" if unread else "All read"}</span></div></a>
+<a class="fact bell{" has" if unread else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages and comments you have not read"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if unread else " hidden"}>{unread}</i></span><div><b>Unread</b><span>{f"{unread} message{'s' if unread > 1 else ''}" if unread else "All read"}</span></div></a>
 <button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button>
 <div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b><a class="acct" href="https://www.instagram.com/{e(cfg['handle'])}/" target="_blank" rel="noopener">@{e(cfg['handle'])}</a></b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
 {reach_fact}
@@ -3325,6 +3325,7 @@ def dashboard():
 <section class="card" id="repos" data-sortable>{head("repo", "Repositories", f"What the latest search found, {e(cands.get('generated_at', 'not run yet')[:10])}. Repos already posted are left out. Click a star to make one a favorite: it goes out in your next favorite slot.")}
 {cand_html}</section>
 <section class="card" id="comment-words"><div class="empty">Loading your words…</div></section>
+<section class="card" id="unused"><div class="empty">Loading your words…</div></section>
 {f'''<section class="card" id="older" data-sortable>{head("link", f"Words from older posts {clicks(legacy_clicks)}", "Words on your posts from before ManyReply that still DM a link. Best first: link clicks, then links sent, then word comments. Click a star to bring one back as a new post (a fresh angle, a new word); its new numbers show under it.")}
 {legacy_html}</section>''' if legacy_rows else ""}
 <section class="card" id="words">{head("file", "Word repository", "Every comment word used so far. A new post can never reuse one.")}

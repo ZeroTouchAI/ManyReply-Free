@@ -18,7 +18,7 @@
 
   var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
-  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['captions', 'file', 'Caption Length'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['links', 'link', 'Link Clicks'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
+  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['comments', 'chat', 'Comments'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
 
   // ------------------------------------------------------------------ the frame: sidebar (brand, sections, your account) + main
   // ------------------------------------------------------------------ Help: what every part does, in plain words
@@ -33,6 +33,7 @@
     ['Messages', [
       ['Auto Reply', 'Answers new DMs for you. It thanks a follower the first time they write, asks what people want, answers, collects their details, reminds them if they go quiet and then hands the chat to you. You write every message, and nothing runs until you press Switch on.'],
       ['Inbox', 'Read and answer your Instagram DMs. Open a conversation to see it, write a reply and press Send. If the person last wrote over 24 hours ago, Instagram only allows a reply sent as a “human agent” message, and the dashboard sends it that way (up to 7 days).'],
+      ['Comments', 'What people wrote under your posts, and which post. Ones you have not read are marked New and count on the bell until you press Mark as read or reply. Your reply goes out in public. Which ones you read is saved in this browser only.'],
       ['Tags and notes', 'In a conversation you can tag the person (for example hot-lead) and keep a private note. Use the tag buttons above the list to filter your inbox.'],
       ['Saved replies', 'Write messages you send often once, then insert them into a reply from the drop-down in the inbox.']]],
     ['Your posts and goal', [
@@ -46,10 +47,8 @@
       ['Hashtags', 'Hashtags you have used on at least two posts, ranked by average reach. “x usual” is how that compares with your normal post.'],
       ['What’s working', 'Your posts grouped by type, weekday, posting time and comment word, best first, with average reach, word comments and follows for each group.']]],
     ['More about your words and posts', [
-      ['Caption length', 'Short, medium and long captions against average reach, saves and sends.'],
       ['Posting rhythm', 'Compares weeks with different numbers of posts, so you can see whether posting more brings more reach.'],
       ['Word funnel', 'For each word: comments, then DMs sent, then link clicks, with the percentage that made it to the next step. It shows which words turn comments into clicks.'],
-      ['Link clicks', 'Clicks for each link you send, added up across every word that sends it.'],
       ['Words nobody used', 'Live words on posts more than a week old that have had no comments. Rewrite the call to action, pause them or delete them.']]],
     ['Good to know', [
       ['Where the numbers come from', 'Everything is read from your own Zernio account when you open the page. Press Update now to fetch it again.'],
@@ -139,9 +138,9 @@
         el('div', null, el('b', null, 'Last updated'), el('span', null, d.data ? new Date(d.data.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (d.loading ? 'Updating…' : 'Update now') : 'Loading…')));
       if (S.offline) return el('div', { class: 'facts solo' }, themeBtn); // nothing to show yet: just the theme button, in the corner
       var n = inbox ? inbox.unread() : null;
-      var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages you have not opened', onclick: function () { inbox.showUnread(); } },
+      var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages and comments you have not read', onclick: function () { inbox.showUnread(); } },
         el('span', { class: 'ring' }, ico('bell'), n ? el('i', null, String(n)) : null),
-        el('div', null, el('b', null, 'Messages'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : n ? n + ' unread' : 'All read')));
+        el('div', null, el('b', null, 'Unread'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : inbox.bellText())));
       return el('div', { class: 'facts' }, bell, themeBtn,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, igName(el, acct.username)),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
@@ -354,7 +353,7 @@
       return card('words', 'chat', 'Comment words', 'Make a word and connect it to a link: people who comment it get the link by DM. Pause, edit or delete the ones you have. A post can have one live word.', el('a', { class: 'dashbtn primary', href: '#/new' }, 'New word'), body);
     }
 
-    // ---- Worst posts, Best time to post, Caption length, Hashtags, Posting rhythm (all worked out from the posts above)
+    // ---- Worst posts, Best time to post, Hashtags, Posting rhythm (all worked out from the posts above)
     function guard(id, icon, title, sub, make) {
       if (d.loading && !d.data) return card(id, icon, title, sub, null, el('div', { class: 'skeleton' }));
       if (d.data.postsError) return card(id, icon, title, sub, null, notice(d.data.postsError, title.toLowerCase()));
@@ -390,15 +389,6 @@
             }));
           }))));
         return el('div', null, g.best ? el('p', { class: 'hint' }, 'Best slot so far: ', el('b', null, g.rows.filter(function (r) { return r.cells.indexOf(g.best) >= 0; })[0].day + ', ' + g.best.block), ' with ' + f0(g.best.avgReach) + ' average reach over ' + g.best.posts + (g.best.posts === 1 ? ' post.' : ' posts.')) : null, tbl);
-      });
-    }
-    function captionCard() {
-      return guard('captions', 'file', 'Caption length', 'Short, medium and long captions against average reach, saves and sends.', function () {
-        var c = A.captionLength(posts(), now());
-        return c.every(function (x) { return !x.posts; }) ? empty('This fills in once you have posts that are at least 3 days old.') :
-          table('rank', [['Caption'], ['Posts', 1], ['Avg reach', 1], ['Avg saves', 1], ['Avg sends', 1]], c.map(function (x) {
-            return el('tr', null, el('td', null, x.label), el('td', { class: 'n' }, f0(x.posts)), [x.avgReach, x.avgSaves, x.avgShares].map(function (v) { return el('td', { class: 'n' }, x.posts ? f1(v) : '–'); }));
-          }));
       });
     }
     function tagsCard() {
@@ -447,7 +437,7 @@
       return card('goal', 'star', 'Goal', sub, null, body);
     }
 
-    // ---- Word funnel, Link clicks, Words nobody used
+    // ---- Word funnel, Words nobody used
     function funnelCard() {
       var sub = 'For each word: comments, then DMs sent, then link clicks. The percentages show how many make it to the next step.';
       if (!d.autos) return card('funnel', 'chat', 'Word funnel', sub, null, el('div', { class: 'skeleton' }));
@@ -456,16 +446,6 @@
         table('rank', [['Word'], ['Comments', 1], ['DMs sent', 1], ['Got a DM', 1], ['Link clicks', 1], ['Clicked', 1]], f.map(function (x) {
           return el('tr', null, el('td', null, el('span', { class: 'word' }, x.word)), [f0(x.comments), f0(x.dms), pc(x.dmRate), f0(x.clicks), pc(x.clickRate)].map(function (v) { return el('td', { class: 'n' }, v); }));
         })));
-    }
-    function linksCard() {
-      var sub = 'Clicks for each link you send, added up across every word that sends it.';
-      if (!d.autos) return card('links', 'link', 'Link clicks', sub, null, el('div', { class: 'skeleton' }));
-      var l = A.linkClicks(d.autos);
-      return card('links', 'link', 'Link clicks', sub, null, !l.length ? empty('No word sends a link yet.') : table('rank', [['Link'], ['Words', 1], ['DMs sent', 1], ['Clicks', 1], ['Clicked', 1]], l.map(function (x) {
-        var u = safeUrl(x.url);
-        return el('tr', null, el('td', null, u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, ctx.clip(u.replace(/^https:\/\//, ''), 50)) : ctx.clip(x.url, 50)),
-          [f0(x.words), f0(x.dms), f0(x.clicks), x.rate == null ? '–' : Math.round(x.rate * 100) + '%'].map(function (v) { return el('td', { class: 'n' }, v); }));
-      })));
     }
     function unusedCard() {
       var sub = 'Live words on posts that are over a week old and have had no comments. Rewrite the call to action, pause them or delete them.';
@@ -488,8 +468,8 @@
       var kids = d.loading ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), el('div', null, el('b', null, 'Loading your data'), el('span', null, 'Fetching your posts, followers and words from Zernio. This usually takes a few seconds.')), el('i', { class: 'bar', 'aria-hidden': 'true' })] : [];
       loader.replaceChildren.apply(loader, kids);
     }
-    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
-        timeCard(), tagsCard(), captionCard(), workingCard(), wordsCard(), funnelCard(), linksCard(), unusedCard(), repositoryCard()); }
+    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.commentsCard(), inbox.repliesCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
+        timeCard(), tagsCard(), workingCard(), wordsCard(), funnelCard(), unusedCard(), repositoryCard()); }
     async function refresh() {
       d.loading = true; showLoader(); stripe.replaceChildren(facts());
       var res = await Promise.all([A.load(call, acct), ctx.loadAutomations(true).catch(function (e) { return e; }), ctx.loadPosts()]);

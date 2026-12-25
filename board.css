@@ -39,3 +39,16 @@
 :root .facts .fact.bell{gap:18px}
 :root .periods>input{width:1px;height:1px}
 :root .savedform{margin-top:12px}
+/* Comments (inbox.js) */
+.app .comments{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto}
+.app .comments li{display:flex;gap:14px;padding:14px 10px;border-top:1px solid var(--line)}
+.app .comments li:first-child{border-top:0}
+.app .comments li.new{background:var(--accent-soft);border-radius:12px}
+.app .comments li>img,.app .comments li>.nopic{width:56px;height:70px;flex:none;object-fit:cover;border-radius:10px;background:var(--raise)}
+.app .cbody{min-width:0;flex:1;display:grid;gap:6px;justify-items:start}
+.app .cbody p{margin:0;overflow-wrap:anywhere}
+.app .cbody .ibform{width:100%}
+.app .cwho span,.app .con{color:var(--muted);font-size:13px}
+.app .cwho span{margin-left:8px}
+.app .newtag{font-style:normal;font-weight:700;font-size:12px;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent)}
+.app .cmine{background:var(--raise);border-radius:10px;padding:8px 12px}
