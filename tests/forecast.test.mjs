@@ -13,7 +13,7 @@ test('the forecast: a steady pace gives a finish date and no change', () => {
   assert.ok(Math.abs(f.paceUp) < 0.2);
 });
 test('growing faster moves the date closer, losing people gives no date', () => {
-  const up = G.forecast(series(60, (i) => 1000 + (i > 52 ? (i - 52) * 10 : i / 10)), { target: 2000, by: '2027-06-01' }, now);
+  const up = G.forecast(series(60, (i) => 1000 + (i > 52 ? (i - 52) * 10 + 26 : i / 2)), { target: 2000, by: '2027-06-01' }, now);
   assert.ok(up.paceUp > 0 && up.movedDays > 0 && up.week > up.weekBefore);
   assert.equal(G.forecast(series(60, (i) => 1000 - i), { target: 2000, by: '2027-06-01' }, now).finish, null);
 });
