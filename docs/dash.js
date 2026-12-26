@@ -18,7 +18,7 @@
 
   var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
-  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['comments', 'chat', 'Comments'], ['replies', 'file', 'Saved Replies'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
+  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['comments', 'chat', 'Comments'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
 
   // ------------------------------------------------------------------ the frame: sidebar (brand, sections, your account) + main
   // ------------------------------------------------------------------ Help: what every part does, in plain words
@@ -468,7 +468,7 @@
       var kids = d.loading ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), el('div', null, el('b', null, 'Loading your data'), el('span', null, 'Fetching your posts, followers and words from Zernio. This usually takes a few seconds.')), el('i', { class: 'bar', 'aria-hidden': 'true' })] : [];
       loader.replaceChildren.apply(loader, kids);
     }
-    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.commentsCard(), inbox.repliesCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
+    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), inbox.commentsCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
         timeCard(), tagsCard(), workingCard(), wordsCard(), funnelCard(), unusedCard(), repositoryCard()); }
     async function refresh() {
       d.loading = true; showLoader(); stripe.replaceChildren(facts());
