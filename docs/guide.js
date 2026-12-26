@@ -8,12 +8,12 @@
   // keyed by the name in the menu, so only the sections a dashboard has are explained, in its own order
   var TEXT = {
     'dashboard': 'The strip at the top. The bell counts messages and comments you have not read; click it to go to them. Next to it: light or dark theme, your followers and reach, and when the numbers were last updated. Press Update now for fresh ones.',
-    'goal': 'Type how many followers you want and the date to reach them by. The bar shows how far along you are, how many new followers a week you need and how many you are gaining. If the date passes first, a pop-up helps you set a new goal.',
+    'goal': 'Type how many followers you want and the date to reach them by. The bar shows how far along you are, how many new followers a week you need and how many you are gaining. The four boxes are a forecast: the day you reach the goal at your pace, how many followers you will have on your date, your last 7 days, and whether you are getting better or slowing down. If the date passes first, a pop-up helps you set a new goal.',
     'analytics': 'The main numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. Instagram’s numbers run about two days behind.',
     'schedule': 'What goes out next and when. If a day was missed, it says so in red here.',
     'upcoming posts': 'Everything booked to go out, soonest first. Anything that failed is at the top with the reason.',
     'needs you': 'Questions the system could not answer, upset customers, and people who asked for a person. Check this one every day.',
-    'inbox': 'Your direct messages. Open one to read it, type a reply and press Send. Unread means you have not opened it. Needs reply means they wrote last. The X hides a conversation until that person writes again, and Hidden brings it back. Clear all unread and Clear all needs reply empty those two lists; the messages stay under All.',
+    'inbox': 'Your direct messages. Open one to read it, type a reply and press Send. Unread means you have not opened it. Needs reply means they wrote last. The X hides a conversation until that person writes again, and Hidden brings it back. Clear all unread and Clear all needs reply empty those two lists; the messages stay under All. Click a name to open that person’s Instagram profile. In an open conversation you can also open the chat on Instagram, open the post they commented on, add tags and write a private note.',
     'saved replies': 'Write a message you send often once, then pick it from the list when you answer someone in the inbox.',
     'comments': 'What people wrote under your posts, and which post. Click the picture or the link to open it. Your reply here is public. Mark as read takes it off the bell. The X hides a comment and Clear all hides everything in the list; Hidden brings them back. Nothing is deleted on Instagram.',
     'growth': 'Followers over time. Click a day to see the posts around it.',
@@ -32,7 +32,7 @@
     'repositories': 'What the last search found. Click a star to make one a favorite and it goes out sooner.',
     'word funnel': 'For each word: how many people commented it, how many got the DM, and how many clicked the link.',
     'link clicks': 'Clicks for each link you send, added up over every word that sends it.',
-    'comment words': 'A comment word is a word people type under a post to get a link by DM. Press New word to make one: pick the word, the message, the link and the post. You can ask people to follow you first. Pause a word or switch it back on here.',
+    'comment words': 'A comment word is a word people type under a post to get a link by DM. Press New word to make one: pick the word, the message, the link and the post. You can ask people to follow you first. Pause a word or switch it back on here. Spelling slips count: in words of 5 letters or more, one wrong, missing or swapped letter still works.',
     'words nobody used': 'Words on posts more than a week old that nobody has commented. Pause them, or ask for the word more clearly in the next post.',
     'words from older posts': 'Words from posts made before this system that still send a link. Click a star to bring one back as a new post.',
     'word repository': 'Every word used so far, so you never use the same one twice.',
@@ -43,7 +43,7 @@
     ['Colours', 'In every table green is your best numbers, amber the middle and red your lowest. The small arrows sort a column.'],
     ['When messages and comments refresh', 'When you open the page, when you come back to it after 5 minutes, and every 10 minutes while it stays open. It waits while you are typing. Press Refresh for right now. Instagram comments can take up to 10 minutes to arrive.'],
     ['What is saved only in this browser', 'Your goal, saved replies, tags, notes, and what you hid or marked as read. On another phone or computer they start fresh.'],
-    ['Answering after 24 hours', 'Instagram lets a person answer up to 7 days after someone last wrote. The dashboard handles that for you.']
+    ['Answering after 24 hours', 'For 24 hours after someone writes, anything can be sent. From 1 to 7 days only a reply typed by a person is allowed, and the dashboard sends yours that way. After 7 days Instagram blocks every app, so a button opens the chat on Instagram and you answer there.']
   ];
   var plain = function (s) { return String(s).trim().toLowerCase().replace(/'/g, '’'); };
   /** The sections to explain: [[name, text]], in menu order. */
@@ -92,5 +92,38 @@
     dlg.addEventListener('close', function () { showing = false; dlg.remove(); if (!set) o.save(Object.assign({}, o.goal, { asked: 1 })); });
     (document.querySelector('.app') || document.body).append(dlg); dlg.showModal();
   }
-  return { sections: sections, howto: howto, missed: missed, suggest: suggest, askAgain: askAgain, TEXT: TEXT };
+  /** Where the followers are heading. series: [[date, n]] or [{date, value}], oldest first. Null when there is not a week of history, or nothing left to forecast. */
+  function forecast(series, goal, now) {
+    var D = 864e5, pts = (series || []).map(function (p) { return Array.isArray(p) ? { t: Date.parse(p[0] + 'T00:00:00'), v: p[1] } : { t: Date.parse(p.date + 'T00:00:00'), v: p.value }; });
+    var due = goal && Date.parse(goal.by + 'T23:59:59');
+    if (pts.length < 2 || !(goal && goal.target > 0) || !(due > now) || now - pts[0].t < 7 * D) return null;
+    var at = function (t) { for (var i = pts.length - 1; i >= 0; i--) if (pts[i].t <= t) return pts[i]; return null; };
+    var look = function (t) { // the 30 days up to t, or as many as there are (7 at least)
+      var end = at(t), start = at(t - 30 * D) || pts[0]; if (!end || t - start.t < 7 * D) return null;
+      var pace = (end.v - start.v) / ((t - start.t) / D);
+      return { v: end.v, pace: pace, finish: pace > 0 ? t + Math.max(0, goal.target - end.v) / pace * D : null };
+    };
+    var a = look(now), b = look(now - 7 * D), w1 = at(now - 7 * D), w2 = at(now - 14 * D);
+    if (!a || a.v >= goal.target) return null;
+    return { cur: a.v, finish: a.finish, landing: Math.max(0, Math.round(a.v + a.pace * (due - now) / D)), week: w1 ? a.v - w1.v : null, weekBefore: w1 && w2 ? w1.v - w2.v : null,
+      paceUp: b ? (a.pace - b.pace) * 7 : null, movedDays: b && a.finish && b.finish && Math.max(a.finish, b.finish) - now < 3650 * D ? Math.round((b.finish - a.finish) / D) : null };
+  }
+  /** The forecast as four tiles under the goal bar. */
+  function forecastTiles(el, series, goal, now) {
+    var f = forecast(series, goal, now); if (!f) return null;
+    var n = function (v) { return Math.round(v).toLocaleString('en-US'); }, plus = function (v) { return (v > 0 ? '+' : '') + n(v); };
+    var day = function (t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+    var span = function (d) { d = Math.round(Math.abs(d)); var u = d < 14 ? [d, 'day'] : d < 60 ? [Math.round(d / 7), 'week'] : d < 730 ? [Math.round(d / 30.4), 'month'] : [Math.round(d / 365), 'year']; return u[0] + ' ' + u[1] + (u[0] === 1 ? '' : 's'); };
+    var by = Date.parse(goal.by + 'T12:00:00'), far = f.finish && f.finish - now > 3650 * 864e5, short = goal.target - f.landing;
+    var way = f.paceUp == null ? 0 : f.paceUp > 0.05 ? 1 : f.paceUp < -0.05 ? -1 : 0;
+    var tile = function (name, big, small, tone) { return el('div', { class: 'gtile' + (tone > 0 ? ' up' : tone < 0 ? ' down' : '') }, el('span', null, name), el('b', null, big), el('small', null, small)); };
+    return el('div', { class: 'gfore' }, el('div', { class: 'gtiles' },
+      tile('You reach ' + n(goal.target), !f.finish ? 'Not at this pace' : far ? 'In over 10 years' : day(f.finish), !f.finish ? 'You are not gaining right now' : f.finish <= by ? span((by - f.finish) / 864e5) + ' early' : far ? 'At your pace today' : span((f.finish - by) / 864e5) + ' late', f.finish && f.finish <= by ? 1 : -1),
+      tile('On ' + day(by) + ' you have', '~' + n(f.landing), short > 0 ? n(short) + ' short of your goal' : 'Goal reached', short > 0 ? -1 : 1),
+      f.week != null && tile('New in the last 7 days', plus(f.week), f.weekBefore == null ? 'No earlier week to compare' : plus(f.weekBefore) + ' in the 7 days before', f.weekBefore == null ? 0 : f.week - f.weekBefore),
+      f.paceUp != null && tile('Compared with a week ago', way > 0 ? '▲ Getting better' : way < 0 ? '▼ Slowing down' : '= About the same',
+        f.movedDays && !far ? 'Your finish date moved ' + span(f.movedDays) + (f.movedDays > 0 ? ' closer' : ' further away') : 'Your pace changed by ' + (f.paceUp > 0 ? '+' : '') + (Math.round(f.paceUp * 10) / 10) + ' a week', way)),
+      el('p', { class: 'hint' }, 'A forecast from your last 30 days. It moves every time the numbers update.'));
+  }
+  return { forecast: forecast, forecastTiles: forecastTiles, sections: sections, howto: howto, missed: missed, suggest: suggest, askAgain: askAgain, TEXT: TEXT };
 });

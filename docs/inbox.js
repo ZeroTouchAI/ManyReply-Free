@@ -26,6 +26,20 @@
     (msgs || []).forEach(function (m) { if (m.direction === 'incoming') { var t = Date.parse(m.createdAt); if (t > last) last = t; } });
     return last > 0 && now - last < 24 * H;
   }
+  /** 'open' = write anything (24 hours). 'person' = only a reply typed by a person (up to 7 days). 'closed' = Instagram refuses every app. */
+  function windowState(msgs, now) {
+    if (windowOpen(msgs, now)) return 'open';
+    var last = 0;
+    (msgs || []).forEach(function (m) { if (m.direction === 'incoming') last = Math.max(last, Date.parse(m.createdAt) || 0); });
+    return last && now - last > 7 * 24 * H ? 'closed' : 'person'; // nothing from them in view: let Instagram decide
+  }
+  /** Their Instagram page, or '' when there is no username (Facebook does not give one). */
+  function profileOf(username, platform) { return platform !== 'facebook' && /^[\w.]{1,30}$/.test(username || '') ? 'https://www.instagram.com/' + username + '/' : ''; }
+  /** Opens the chat itself on Instagram or Facebook. */
+  function chatOf(c) {
+    if (c.on === 'facebook') return /^https:\/\//.test(c.url || '') ? c.url : 'https://www.facebook.com/messages/';
+    return profileOf(c.participantUsername) ? 'https://ig.me/m/' + c.participantUsername : /^https:\/\//.test(c.url || '') ? c.url : 'https://www.instagram.com/direct/inbox/';
+  }
   function normalizeTag(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 24); }
   function tagsOf(contacts, id) { return (contacts && contacts[id] && contacts[id].tags) || []; }
   /** Tags in use, most used first. */
@@ -76,6 +90,8 @@
   }
   /** Not read yet: newer than the starting day, not marked as read, and not answered (you cannot answer what you have not read). */
   function isNew(x, marks) { return !x.mine.length && !(marks.hidden || {})[x.c.id] && !marks.ids[x.c.id] && Date.parse(x.c.createdTime) > marks.since; }
+
+  var HID = 'These are the ones you put away with the X. Nothing was deleted on Instagram. Press \u21A9 to put one back.';
 
   /** The X on a conversation or a comment; inside the Hidden list it puts it back instead. */
   function xButton(el, hidden, what, act) {
@@ -130,7 +146,7 @@
       var shot = pic ? el('img', { src: pic, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div', { class: 'nopic' });
       return el('li', { class: isnew ? 'new' : null }, link ? el('a', { class: 'cpic', href: link, target: '_blank', rel: 'noopener', 'aria-label': 'Open the post' }, shot) : shot, xButton(el, away(x), 'this comment', function () { hide([x], !away(x)); }),
         el('div', { class: 'cbody' },
-          el('p', { class: 'cwho' }, el('b', null, who.username ? '@' + who.username : who.name || 'Someone'), el('span', null, (x.acct.platform === 'facebook' ? 'Facebook' : 'Instagram') + ', ' + ago(x.c.createdTime, Date.now())), isnew && el('i', { class: 'newtag' }, 'New')),
+          el('p', { class: 'cwho' }, el('b', null, profileOf(who.username, x.acct.platform) ? el('a', { class: 'pname', href: profileOf(who.username, x.acct.platform), target: '_blank', rel: 'noopener', title: 'Open their Instagram profile' }, '@' + who.username) : who.username ? '@' + who.username : who.name || 'Someone'), el('span', null, (x.acct.platform === 'facebook' ? 'Facebook' : 'Instagram') + ', ' + ago(x.c.createdTime, Date.now())), isnew && el('i', { class: 'newtag' }, 'New')),
           el('p', { class: 'ctext' }, x.c.message || '(a picture or sticker)'),
           el('p', { class: 'con' }, 'On ', link ? el('a', { href: link, target: '_blank', rel: 'noopener' }, title) : title),
           x.mine.map(function (r) { return el('p', { class: 'cmine' }, el('b', null, 'You: '), r.message); }),
@@ -148,7 +164,7 @@
       else {
         shown = st.tab === 'hidden' ? put : st.tab === 'unread' ? all.filter(function (x) { return fresh(x) || st.reply === x; }) : all;
         var tab = function (on, text) { return el('button', { type: 'button', class: 'dashbtn' + (st.tab === on ? ' on' : ''), 'aria-pressed': String(st.tab === on), onclick: function () { st.tab = on; draw(); } }, text); };
-        body = el('div', null, el('div', { class: 'ibfilter' }, tab('all', 'All ' + all.length), tab('unread', 'Unread ' + n), put.length > 0 && tab('hidden', 'Hidden ' + put.length)),
+        body = el('div', null, el('div', { class: 'ibfilter' }, tab('all', 'All ' + all.length), tab('unread', 'Unread ' + n), put.length > 0 && tab('hidden', 'Hidden ' + put.length)), st.tab === 'hidden' && el('p', { class: 'hint' }, HID),
           !shown.length ? el('div', { class: 'empty' }, st.tab === 'unread' && all.length ? 'Nothing unread. You have read every comment.' : put.length ? 'All clear. New comments show here.' : 'No comments yet. New ones show here with the post they came from.') :
             el('ul', { class: 'comments' }, shown.slice(0, 60).map(row)));
       }
@@ -160,7 +176,12 @@
       var list = sec.querySelector('.comments'); if (list) list.scrollTop = top;
     }
     draw();
-    return { card: sec, load: load, unread: unread, failed: function () { return !!st.err; }, writing: function () { return !!st.draft; }, show: function () { st.tab = 'unread'; draw(); sec.scrollIntoView({ behavior: 'smooth' }); } };
+    /** The newest post this person commented on, for the inbox: { link, title }. */
+    function postOf(username) {
+      var u = String(username || '').toLowerCase(), hit = u && (st.list || []).filter(function (x) { return x.c.from && String(x.c.from.username || '').toLowerCase() === u && o.safeUrl(x.post.permalink); })[0];
+      return hit ? { link: o.safeUrl(hit.post.permalink), title: o.clip(hit.post.content || 'the post', 60) } : null;
+    }
+    return { card: sec, postOf: postOf, load: load, unread: unread, failed: function () { return !!st.err; }, writing: function () { return !!st.draft; }, show: function () { st.tab = 'unread'; draw(); sec.scrollIntoView({ behavior: 'smooth' }); } };
   }
 
   /** What the bell says: "2 messages, 1 comment". null = one of them is not known yet and the other has nothing, so it cannot say "All read". */
@@ -313,22 +334,30 @@
         tags.map(function (t) { return el('button', { type: 'button', class: 'dashbtn' + (st.tag === t.tag ? ' on' : ''), onclick: function () { st.tag = st.tag === t.tag ? '' : t.tag; draw(); } }, '#' + t.tag + ' ' + t.n); }));
       var list = !shown.length ? el('div', { class: 'empty' }, st.convos.length ? (st.unread && !st.tag ? 'Nothing unread.' : st.waiting && !st.tag ? 'Nobody is waiting for a reply.' : 'No conversation matches that filter.') : 'No conversations yet. Messages people send you will show here.') :
         el('ul', { class: 'convos' }, shown.map(function (c) {
-          return el('li', null, el('button', { type: 'button', class: 'convo' + (st.sel && st.sel.id === c.id ? ' on' : '') + (c.unreadCount > 0 ? ' unread' : ''), onclick: function () { open(c); } },
-            el('span', { class: 'who' }, el('b', null, who(c)), el('em', null, (!many ? '' : c.on === 'facebook' ? 'Facebook, ' : 'Instagram, ') + ago(c.updatedTime, now()))),
-            el('span', { class: 'last' }, o.clip(c.lastMessage || '(no text)', 70)),
+          var page = profileOf(c.participantUsername, c.on);
+          return el('li', null, el('div', { class: 'convo' + (st.sel && st.sel.id === c.id ? ' on' : '') + (c.unreadCount > 0 ? ' unread' : '') },
+            el('span', { class: 'who' }, el('b', null, page ? el('a', { class: 'pname', href: page, target: '_blank', rel: 'noopener', title: 'Open their Instagram profile' }, who(c)) : who(c)), el('em', null, (!many ? '' : c.on === 'facebook' ? 'Facebook, ' : 'Instagram, ') + ago(c.updatedTime, now()))),
+            el('button', { type: 'button', class: 'last', 'aria-label': 'Open the conversation with ' + who(c), onclick: function () { open(c); } }, o.clip(c.lastMessage || '(no text)', 70)),
             tagsOf(contacts, c.participantId).length ? el('span', { class: 'ibtags' }, tagsOf(contacts, c.participantId).map(function (t) { return el('i', null, '#' + t); })) : null),
             !st.saved && xButton(el, st.hidden, 'the conversation with ' + who(c), function () { hide(c, !st.hidden); }));
         }));
-      return el('div', { class: 'ibleft' }, chips, list);
+      return el('div', { class: 'ibleft' }, chips, st.hidden && el('p', { class: 'hint' }, HID), list);
     }
+    /** Where you can go from here: their page, the chat itself, the post they commented on. */
+    function doors(c) {
+      var page = profileOf(c.participantUsername, c.on), post = talk.postOf(c.participantUsername), go = function (href, text, tip) { return el('a', { class: 'dashbtn', href: href, target: '_blank', rel: 'noopener', title: tip }, text); };
+      return el('div', { class: 'ibdoors' }, page && go(page, 'Profile', 'Open @' + c.participantUsername + ' on Instagram'), go(chatOf(c), 'Open chat on ' + (c.on === 'facebook' ? 'Facebook' : 'Instagram'), 'Answer there instead'),
+        post && go(post.link, 'Post they commented on', post.title));
+    }
+    function nameOf(c) { var page = profileOf(c.participantUsername, c.on); return el('b', null, page ? el('a', { class: 'pname', href: page, target: '_blank', rel: 'noopener', title: 'Open their Instagram profile' }, who(c)) : who(c), page && c.participantName && el('span', null, ' @' + c.participantUsername)); }
     function threadPane() {
       var c = st.sel;
       if (!c) return el('div', { class: 'ibright' }, el('div', { class: 'empty' }, 'Pick a conversation to read it and reply.'));
-      if (st.saved) return el('div', { class: 'ibright' }, el('div', { class: 'ibhead' }, el('b', null, who(c))),
+      if (st.saved) return el('div', { class: 'ibright' }, el('div', { class: 'ibhead' }, nameOf(c)),
         el('div', { class: 'ibmsgs' }, el('div', { class: 'ibmsg in' }, el('p', null, c.lastMessage || '(no text)'), el('small', null, 'Last message'))),
-        el('div', { class: 'ibrow' }, el('a', { class: 'dashbtn primary', href: o.safeUrl(c.url) || 'https://www.instagram.com/direct/inbox/', target: '_blank', rel: 'noopener' }, 'Reply on Instagram')));
+        el('div', { class: 'ibrow' }, el('a', { class: 'dashbtn primary', href: chatOf(c), target: '_blank', rel: 'noopener' }, 'Reply on Instagram')));
       var tagInput = el('input', { class: 'ibtag', type: 'text', maxlength: 24, placeholder: 'Add tag', 'aria-label': 'Add a tag', onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); addTag(c.participantId, e.target.value); } } });
-      var head = el('div', { class: 'ibhead' }, el('b', null, who(c)),
+      var head = el('div', { class: 'ibhead' }, nameOf(c), doors(c),
         el('div', { class: 'ibtags edit' }, tagsOf(contacts, c.participantId).map(function (t) {
           return el('i', null, '#' + t, el('button', { type: 'button', 'aria-label': 'Remove tag ' + t, onclick: function () { dropTag(c.participantId, t); } }, '×'));
         }), tagInput),
@@ -342,12 +371,14 @@
           el('p', null, messageText(m)), a ? el('a', { href: a.url, target: '_blank', rel: 'noopener' }, 'Open ' + (a.type || 'attachment')) : null,
           el('small', null, new Date(m.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (m.sentVia && m.sentVia !== 'human' && m.direction === 'outgoing' ? ' · sent by ' + String(m.sentVia).replace(/_/g, ' ') : '')));
       }));
-      var open24 = st.msgs ? windowOpen(st.msgs, now()) : true;
+      var may = st.msgs ? windowState(st.msgs, now()) : 'open', place = c.on === 'facebook' ? 'Facebook' : 'Instagram';
+      if (may === 'closed') return el('div', { class: 'ibright' }, head, body, el('div', { class: 'ibform' }, el('p', { class: 'hint' }, 'They last wrote more than 7 days ago. ' + place + ' does not let any app answer after that, so answer in the chat itself.'),
+        el('div', { class: 'ibrow' }, el('a', { class: 'dashbtn primary', href: chatOf(c), target: '_blank', rel: 'noopener' }, 'Answer on ' + place))));
       var area = el('textarea', { class: 'ibcompose', rows: 3, maxlength: 1000, placeholder: 'Write a reply', 'aria-label': 'Reply', value: draft, oninput: function (e) { draft = e.target.value; } });
       var pick = replies.length ? el('select', { class: 'select', 'aria-label': 'Insert a saved reply', onchange: function (e) {
         var r = replies.filter(function (x) { return x.id === e.target.value; })[0]; if (r) { draft = (draft ? draft + '\n' : '') + r.text; area.value = draft; } e.target.value = '';
       } }, el('option', { value: '' }, 'Saved replies…'), replies.map(function (r) { return el('option', { value: r.id }, r.name); })) : null;
-      var form = el('div', { class: 'ibform' }, open24 ? null : el('p', { class: 'hint' }, 'They last wrote over 24 hours ago. Meta only lets a person reply after that, using its “human agent” tag (up to 7 days), so your message will be sent that way.'),
+      var form = el('div', { class: 'ibform' }, may === 'open' ? null : el('p', { class: 'hint' }, 'They last wrote over 24 hours ago. You can still answer here for up to 7 days: it goes out as a reply typed by a person. If ' + place + ' refuses it, use “Open chat” above.'),
         area, el('div', { class: 'ibrow' }, pick, el('button', { class: 'dashbtn primary', type: 'button', disabled: st.sending || !st.msgs, onclick: function () { send(area.value); } }, st.sending ? 'Sending…' : 'Send')));
       return el('div', { class: 'ibright' }, head, body, form);
     }
@@ -386,5 +417,5 @@
     return { inboxCard: function () { return inboxSec; }, commentsCard: function () { return talk.card; }, repliesCard: function () { return repliesSec; }, load: load, unread: total, bellText: function () { return bellText(unread(), talk.unread()); }, failed: function () { return !!st.err || talk.failed(); }, showUnread: showUnread };
   }
 
-  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, needsReply: needsReply, unreadOf: unreadOf, isGone: isGone, messageText: messageText, commentRows: commentRows, isNew: isNew, bellText: bellText, mount: mount };
+  return { ago: ago, sortConvos: sortConvos, windowOpen: windowOpen, windowState: windowState, profileOf: profileOf, chatOf: chatOf, normalizeTag: normalizeTag, allTags: allTags, filterConvos: filterConvos, needsReply: needsReply, unreadOf: unreadOf, isGone: isGone, messageText: messageText, commentRows: commentRows, isNew: isNew, bellText: bellText, mount: mount };
 });

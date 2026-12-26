@@ -397,7 +397,7 @@
         var msg = gp.done ? 'Goal reached. Set a new one when you are ready.' : gp.weeksLeft === 0 ? 'The date has passed. Update the goal to keep going.' :
           gp.need == null ? '' : 'You need about ' + f1(gp.need) + ' new followers a week. Over the last 30 days you gained ' + (gp.pace == null ? 'an unknown number' : f1(gp.pace)) + ' a week' + (gp.onTrack == null ? '.' : gp.onTrack ? ', so you are on track.' : ', so you are behind.');
         body = el('div', null, el('p', { class: 'hint' }, el('b', null, f0(gp.cur)), ' of ' + f0(gp.target) + ' followers by ' + nice(goal.by) + ' (' + Math.round(gp.pct) + '%)'),
-          el('div', { class: 'meter', role: 'img', 'aria-label': Math.round(gp.pct) + ' percent of the way' }, el('i', { style: 'width:' + Math.round(gp.pct) + '%' })), el('p', { class: 'hint' }, msg), form);
+          el('div', { class: 'meter', role: 'img', 'aria-label': Math.round(gp.pct) + ' percent of the way' }, el('i', { style: 'width:' + Math.round(gp.pct) + '%' })), el('p', { class: 'hint' }, msg), window.MRGuide.forecastTiles(el, series, goal, now()), form);
       }
       return card('goal', 'star', 'Goal', sub, null, body);
     }

@@ -49,14 +49,16 @@ test('one post: the request matches what Zernio documents', () => {
   assert.equal(body.dmDelaySeconds, undefined, 'no delay: the field is left out');
 });
 
-test('any post: whole-comment matching, no post id, no typo tolerance', () => {
-  const { errors, body } = MR.buildAutomation(filled({ scope: 'any' }), account);
+test('any post: a longer word forgives spelling slips, a short one must stand alone', () => {
+  const long = MR.buildAutomation(filled({ scope: 'any', words: 'CHECKLIST' }), account).body;
+  assert.deepEqual([long.matchMode, long.typoTolerance], ['word', true]);
+  const { errors, body } = MR.buildAutomation(filled({ scope: 'any', words: 'FREE' }), account);
   assert.deepEqual(errors, {});
   assert.equal(body.platformPostId, undefined);
   assert.equal(body.matchMode, 'exact');
   assert.equal(body.typoTolerance, undefined, 'typo tolerance is only valid with matchMode word');
   assert.match(body.name, /any post/);
-  assert.equal(MR.buildAutomation(filled({ scope: 'any', match: 'word' }), account).body.matchMode, 'word', 'the person can override it');
+  assert.equal(MR.buildAutomation(filled({ scope: 'any', words: 'FREE', match: 'word' }), account).body.matchMode, 'word', 'the person can override it');
 });
 
 test('the limits Zernio documents are enforced before anything is sent', () => {

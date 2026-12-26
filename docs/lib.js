@@ -123,8 +123,12 @@
     };
   }
 
-  /** Whole-comment matching for "any post" (an everyday word would otherwise fire constantly); word-in-a-sentence on one post. */
-  function matchModeFor(form) { return form.match || (form.scope === 'any' ? 'exact' : 'word'); }
+  /** The word anywhere in the comment, spelling slips included. Only a short word on "any post" must stand alone: it would fire on ordinary comments. */
+  function matchModeFor(form) {
+    if (form.match) return form.match;
+    const words = normalizeWords(form.words);
+    return form.scope === 'any' && !(words.length && words.every((w) => w.length >= 5)) ? 'exact' : 'word';
+  }
 
   function isHttps(u) { try { return new URL(u).protocol === 'https:'; } catch (e) { return false; } }
   function lines(text) { return String(text || '').split('\n').map((s) => s.trim()).filter(Boolean); }
