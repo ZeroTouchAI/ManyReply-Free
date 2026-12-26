@@ -41,14 +41,35 @@
 :root .savedform{margin-top:12px}
 /* Comments (inbox.js) */
 .app .comments{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto}
-.app .comments li{display:flex;gap:14px;padding:14px 10px;border-top:1px solid var(--line)}
+.app .comments li{position:relative;display:flex;gap:14px;padding:14px 10px;border-top:1px solid var(--line)}
 .app .comments li:first-child{border-top:0}
 .app .comments li.new{background:var(--accent-soft);border-radius:12px}
-.app .comments li>img,.app .comments li>.nopic{width:56px;height:70px;flex:none;object-fit:cover;border-radius:10px;background:var(--raise)}
+.app .cpic{flex:none;align-self:flex-start}.app .cpic img,.app .cpic .nopic{display:block}
+.app .comments li img,.app .comments li .nopic{width:56px;height:70px;flex:none;object-fit:cover;border-radius:10px;background:var(--raise)}
 .app .cbody{min-width:0;flex:1;display:grid;gap:6px;justify-items:start}
 .app .cbody p{margin:0;overflow-wrap:anywhere}
 .app .cbody .ibform{width:100%}
 .app .cwho span,.app .con{color:var(--muted);font-size:13px}
-.app .cwho span{margin-left:8px}
+.app .cwho span{margin-left:8px;display:inline-block}
 .app .newtag{font-style:normal;font-weight:700;font-size:12px;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent)}
 .app .cmine{background:var(--raise);border-radius:10px;padding:8px 12px}
+.app .comments .cbody{padding-right:36px}
+.app .convos li{position:relative}.app .convos .convo{padding-right:46px}
+:root .xbtn{all:unset;box-sizing:border-box;position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:9px;font:600 22px/28px system-ui,sans-serif;text-align:center;color:var(--muted);border:1px solid transparent;cursor:pointer}
+:root .xbtn:hover{color:var(--bad);border-color:var(--line);background:var(--surface)}
+:root .xbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (pointer:coarse){:root .xbtn{width:40px;height:40px;line-height:36px}.app .comments .cbody{padding-right:44px}.app .convos .convo{padding-right:52px}}
+/* How it works, and the missed goal (guide.js) */
+.app dialog.helpdlg{width:min(720px,calc(100vw - 32px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--fg);overflow:auto;box-shadow:0 24px 70px rgba(10,15,20,.35)}
+.app dialog.helpdlg.small{width:min(480px,calc(100vw - 32px))}
+.app dialog.helpdlg::backdrop{background:rgba(5,10,15,.6)}
+.app .helphead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:var(--surface);border-bottom:1px solid var(--line)}
+.app .helphead h2{margin:0;font:800 20px/1.2 var(--display)}
+.app .helpintro{margin:16px 22px 0;color:var(--muted)}
+.app dialog.helpdlg section{padding:6px 22px 14px}
+.app dialog.helpdlg h3{margin:18px 0 8px;font:800 16px/1.3 var(--display);color:var(--accent-strong)}
+.app dialog.helpdlg dl{margin:0}
+.app dialog.helpdlg dt{font-weight:700;margin-top:12px}
+.app dialog.helpdlg dd{margin:2px 0 0;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.app dialog.helpdlg .goalform{padding:4px 22px 22px}
+@media (max-width:640px){.app #inbox .head,.app #comments .head{flex-wrap:wrap}.app #inbox .head>div:not(.aside),.app #comments .head>div:not(.aside){flex:1;min-width:0}.app #inbox .aside,.app #comments .aside{width:100%;margin-left:0;justify-content:flex-start}}

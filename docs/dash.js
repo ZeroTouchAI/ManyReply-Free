@@ -18,58 +18,23 @@
 
   var igName = function (el, name) { return el('a', { class: 'acct', href: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', target: '_blank', rel: 'noopener', title: 'Open on Instagram' }, '@' + name); };
   var FOOT = document.querySelector('footer.site-foot');
-  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['comments', 'chat', 'Comments'], ['growth', 'trend', 'Growth'], ['rhythm', 'trend', 'Posting Rhythm'], ['perf', 'bars', 'Performance by Type'], ['top-posts', 'star', 'Top Posts'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['working', 'star', 'What’s Working'], ['words', 'chat', 'Comment Words'], ['funnel', 'chat', 'Word Funnel'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
+  var NAV = [['top', 'home', 'Dashboard'], ['goal', 'star', 'Goal'], ['analytics', 'bars', 'Analytics'], ['inbox', 'mail', 'Inbox'], ['replies', 'file', 'Saved Replies'], ['comments', 'chat', 'Comments'], ['growth', 'trend', 'Growth'], ['working', 'star', 'What’s Working'], ['top-posts', 'star', 'Top Posts'], ['perf', 'bars', 'Performance by Type'], ['rhythm', 'trend', 'Posting Rhythm'], ['worst', 'eye', 'Posts to Learn From'], ['posts', 'file', 'Posted'], ['when', 'clock', 'Best Time to Post'], ['tags', 'link', 'Hashtags'], ['funnel', 'chat', 'Word Funnel'], ['words', 'chat', 'Comment Words'], ['unused', 'chat', 'Words Nobody Used'], ['repository', 'file', 'Word Repository']];
 
   // ------------------------------------------------------------------ the frame: sidebar (brand, sections, your account) + main
-  // ------------------------------------------------------------------ Help: what every part does, in plain words
-  var HELP = [
-    ['Getting around', [
-      ['The top strip', 'Shows your @account, followers and reach, and when the numbers were last updated. The theme button switches between Auto, Light and Dark.'],
-      ['The left menu', 'Jump to any section. Your account and the Disconnect button are at the bottom. If you have more than one Instagram account, switch between them there.'],
-      ['New word', 'Sets up a comment-to-DM automation: choose a post (or any post), the word people comment, the DM they get and the link inside it. You can also ask people to follow you first.']]],
-    ['Set up and analytics', [
-      ['Comment words', 'Every word you have set up, with how many comments it got, DMs it sent and link clicks. Pause, edit or delete a word here. A post can have one live word.'],
-      ['Analytics', 'The headline numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. The 1 year view has nothing to compare with.']]],
-    ['Messages', [
-      ['Auto Reply', 'Answers new DMs for you. It thanks a follower the first time they write, asks what people want, answers, collects their details, reminds them if they go quiet and then hands the chat to you. You write every message, and nothing runs until you press Switch on.'],
-      ['Inbox', 'Read and answer your Instagram DMs. Open a conversation to see it, write a reply and press Send. If the person last wrote over 24 hours ago, Instagram only allows a reply sent as a “human agent” message, and the dashboard sends it that way (up to 7 days).'],
-      ['Comments', 'What people wrote under your posts, and which post. Ones you have not read are marked New and count on the bell until you press Mark as read or reply. Your reply goes out in public. Which ones you read is saved in this browser only.'],
-      ['Tags and notes', 'In a conversation you can tag the person (for example hot-lead) and keep a private note. Use the tag buttons above the list to filter your inbox.'],
-      ['Saved replies', 'Write messages you send often once, then insert them into a reply from the drop-down in the inbox.']]],
-    ['Your posts and goal', [
-      ['Growth', 'Followers over time. Click a day to see the posts around it, or pick two dates to see what you posted and how many followers you gained between them. Follower history goes back 89 days.'],
-      ['Performance by type', 'Photos, carousels and reels side by side, so you can see which format works best for you.'],
-      ['Posted', 'All your posts, newest first. Each one has a row of reactions: reached (people who saw it), views, likes, comments, saves, sends (shared by DM), follows (new followers from the post), word comments (comments that used your word) and link clicks (taps on the link in your DM). Open a post for the full detail.'],
-      ['Goal', 'Set a follower target (how many followers you want) and the date to reach it. The bar shows how far along you are, how many new followers a week you need, and how many you have been gaining.'],
-      ['Best time to post', 'A grid of weekdays and times of day. Green is your best average reach, red is your lowest. The number in each square is the average reach, and an empty square means no posts then.'],
-      ['Top posts', 'Your best posts of the last 60 days, ranked by reach, with saves, sends and follows next to each. “x usual” compares its reach with your normal post (2x means twice as many people). In every table, green is your best numbers, amber the middle and red your lowest.'],
-      ['Posts to learn from', 'Your five lowest-reach posts of the last 60 days, and how they compare with your usual post. Look for what they have in common and do less of it.'],
-      ['Hashtags', 'Hashtags you have used on at least two posts, ranked by average reach. “x usual” is how that compares with your normal post.'],
-      ['What’s working', 'Your posts grouped by type, weekday, posting time and comment word, best first, with average reach, word comments and follows for each group.']]],
-    ['More about your words and posts', [
-      ['Posting rhythm', 'Compares weeks with different numbers of posts, so you can see whether posting more brings more reach.'],
-      ['Word funnel', 'For each word: comments, then DMs sent, then link clicks, with the percentage that made it to the next step. It shows which words turn comments into clicks.'],
-      ['Words nobody used', 'Live words on posts more than a week old that have had no comments. Rewrite the call to action, pause them or delete them.']]],
-    ['Good to know', [
-      ['Where the numbers come from', 'Everything is read from your own Zernio account when you open the page. Press Update now to fetch it again.'],
-      ['What is saved where', 'Tags, notes, saved replies and your goal are saved in this browser only. They do not follow you to another device and are lost if you clear the browser’s data.'],
-      ['Zernio add-ons', 'Analytics and the inbox are Zernio add-ons. If one is not switched on for your account, that section says so and the rest keeps working.'],
-      ['Comment-word numbers', 'Zernio keeps running totals for each word, so a word’s numbers are counted in the period its post was published.'],
-      ['Posts made outside Zernio', 'If posts are missing, turn on Zernio’s external-post sync and press Update now.']]]];
-
-  function helpDialog(ctx) {
-    var el = ctx.el, dlg = el('dialog', { class: 'helpdlg', 'aria-labelledby': 'helptitle' });
-    var close = function () { dlg.close(); };
-    dlg.append(el('div', { class: 'helphead' }, el('h2', { id: 'helptitle' }, 'Help'), el('button', { class: 'dashbtn', type: 'button', onclick: close, 'aria-label': 'Close help' }, 'Close')),
-      el('p', { class: 'helpintro' }, 'ManyReply DM turns Instagram comments into DMs and shows how your posts perform. Here is what each part does.'),
-      el('div', null, HELP.map(function (g) {
-        return el('section', null, el('h3', null, g[0]), el('dl', null, g[1].map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; })));
-      })),
-      el('p', { class: 'helpintro' }, 'Still stuck? Email ', el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply%20help' }, ACC.contact), '.'),
-      ACC.email() && el('p', { class: 'helpintro' }, 'Logged in as ' + ACC.email() + '.'));
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // a click on the dimmed area closes it
-    return dlg;
-  }
+  // How it works: what is only true here; guide.js explains every section in the menu
+  var GUIDE = {
+    intro: 'ManyReply turns Instagram comments into DMs, helps you answer people, and shows how your posts do. It works through your own Zernio account.',
+    auto: [
+      ['Comment words', 'You make a word once. From then on, everyone who comments it gets your message and link by DM, day and night. You can ask them to follow you first.'],
+      ['Auto Reply', 'Off until you press Switch on. It thanks a follower the first time they write, asks what people want, answers, collects their details, reminds them if they go quiet and then hands the chat to you. Instagram does not tell anyone when a person follows, so the thank-you waits for their first message.']],
+    you: [
+      ['Connect Zernio', 'Paste your Zernio key once. It stays in this browser. The Disconnect button is at the bottom of the menu.'],
+      ['Answer people', 'Messages and comments that no word covers wait for you in Inbox and Comments.'],
+      ['Post', 'ManyReply does not post for you. Post on Instagram as usual and ask people to comment your word.']],
+    know: [
+      ['Zernio add-ons', 'Analytics and the inbox are Zernio add-ons. If one is off for your account, that section says so and the rest keeps working.'],
+      ['Posts made outside Zernio', 'If posts are missing, turn on external-post sync in Zernio and press Update now.']]
+  };
 
   function frame(ctx, content, onHome) {
     var el = ctx.el, S = ctx.S, acct = S.account;
@@ -80,14 +45,14 @@
     var picker = S.accounts.length > 1 && el('select', { class: 'select', 'aria-label': 'Instagram account', onchange: function (e) {
       S.account = S.accounts.find(function (a) { return a._id === e.target.value; }); ctx.keep.account(S.account._id); S.automations = null; S.posts = null; ctx.go('#/');
     } }, S.accounts.map(function (a) { return el('option', { value: a._id, selected: a._id === acct._id }, '@' + a.username); }));
-    var help = helpDialog(ctx);
+    var help = window.MRGuide.howto(el, GUIDE, NAV.map(function (n) { return n[2]; }).concat(['Auto Reply', 'New word']), el('p', { class: 'helpintro', style: 'margin-bottom:22px' }, 'Still stuck? Email ', el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply%20help' }, ACC.contact), '.', ACC.email() && ' Logged in as ' + ACC.email() + '.'));
     var side = el('aside', { class: 'side' },
       el('a', { class: 'brand', href: '#/' }, svgNode(LOGO), el('span', null, 'Many', el('b', null, 'Reply')), el('small', null, 'DM')),
       el('nav', { 'aria-label': 'Sections' }, NAV.map(function (n, i) {
         return el('a', { href: '#/', class: i === 0 && onHome ? 'on' : null, onclick: function (e) { e.preventDefault(); go(n[0]); } }, ico(n[1]), n[2]);
-      }), el('a', { href: '#/auto-reply', class: location.hash === '#/auto-reply' ? 'on' : null }, ico('send'), 'Auto Reply'), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'Help'),
-        el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
-        ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out')),
+      }), el('a', { href: '#/auto-reply', class: location.hash === '#/auto-reply' ? 'on' : null }, ico('send'), 'Auto Reply'), el('a', { href: '#/new' }, ico('plus'), 'New word'), el('a', { href: 'mailto:' + ACC.contact + '?subject=ManyReply' }, ico('mail'), 'Contact us'),
+        ACC.email() && el('a', { href: '#/', onclick: function (e) { e.preventDefault(); window.MRLogOut(); } }, ico('out'), 'Log out'),
+        el('a', { href: '#/', class: 'helplink', onclick: function (e) { e.preventDefault(); help.showModal(); } }, ico('help'), 'How it works')),
       el('div', { class: 'promo' },
         el('div', { class: 'who2' }, svgNode(IG), el('div', { style: 'min-width:0' }, el('b', null, S.offline ? 'Not connected' : igName(el, acct.username)), el('span', null, S.offline ? 'Connect Zernio to start' : 'Connected on Instagram'))),
         picker, S.offline ? el('button', { class: 'dashbtn', type: 'button', onclick: ctx.connect }, 'Connect Zernio')
@@ -411,8 +376,8 @@
 
     // ---- Goal: a follower target, kept in this browser only
     var goalKey = 'mrdm.goal.' + (acct._id || acct.username);
-    function loadGoal() { try { var g = JSON.parse(localStorage.getItem(goalKey) || 'null'); return g && g.target > 0 && /^\d{4}-\d\d-\d\d$/.test(g.by) ? g : null; } catch (e) { return null; } }
-    function saveGoal(g) { try { if (g) localStorage.setItem(goalKey, JSON.stringify(g)); else localStorage.removeItem(goalKey); } catch (e) { ctx.toast('This browser would not save the goal.'); } }
+    function loadGoal() { try { var v = localStorage.getItem(goalKey), g = v ? JSON.parse(v) : GUIDE.goal; return g && g.target > 0 && /^\d{4}-\d\d-\d\d$/.test(g.by) ? g : null; } catch (e) { return null; } }
+    function saveGoal(g) { try { localStorage.setItem(goalKey, JSON.stringify(g || false)); } catch (e) { ctx.toast('This browser would not save the goal.'); } }
     function goalCard() {
       var sub = 'Choose how many followers you want and the date to reach them by. It is saved in this browser only.';
       var goal = loadGoal(), series = d.data && d.data.followers;
@@ -468,8 +433,8 @@
       var kids = d.loading ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), el('div', null, el('b', null, 'Loading your data'), el('span', null, 'Fetching your posts, followers and words from Zernio. This usually takes a few seconds.')), el('i', { class: 'bar', 'aria-hidden': 'true' })] : [];
       loader.replaceChildren.apply(loader, kids);
     }
-    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), inbox.commentsCard(), growthCard(), rhythmCard(), perfCard(), topCard(), worstCard(), postedCard(),
-        timeCard(), tagsCard(), workingCard(), wordsCard(), funnelCard(), unusedCard(), repositoryCard()); }
+    function paint() { showLoader(); stripe.replaceChildren(facts()); grid.replaceChildren(goalCard(), analyticsCard(), inbox.inboxCard(), inbox.repliesCard(), inbox.commentsCard(), growthCard(), workingCard(), topCard(), perfCard(), rhythmCard(), worstCard(), postedCard(),
+        timeCard(), tagsCard(), funnelCard(), wordsCard(), unusedCard(), repositoryCard()); }
     async function refresh() {
       d.loading = true; showLoader(); stripe.replaceChildren(facts());
       var res = await Promise.all([A.load(call, acct), ctx.loadAutomations(true).catch(function (e) { return e; }), ctx.loadPosts()]);
@@ -478,6 +443,8 @@
       if (res[1] instanceof Error) ctx.toast(res[1].message);
       var keepOpen = Array.prototype.map.call(grid.querySelectorAll('details.post[open]'), function (n) { return n.querySelector('.d') && n.querySelector('.d').textContent; });
       paint();
+      var goal = loadGoal();
+      window.MRGuide.askAgain({ el: el, goal: goal, gp: A.goalProgress((d.data && d.data.followers) || [], goal, now()), toast: ctx.toast, save: function (g) { saveGoal(g); paint(); } });
       if (S.scrollTo) { var t = document.getElementById(S.scrollTo); S.scrollTo = null; if (t) t.scrollIntoView(); }
     }
     var setup = S.offline && el('div', { class: 'setup' }, el('div', null, el('b', null, 'Connect your Zernio to switch everything on'), el('span', null, 'This is your dashboard. It fills in as soon as your Instagram is connected.')),

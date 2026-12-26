@@ -1,0 +1,96 @@
+/* "How it works" (the last item in every menu) and the pop-up when a goal date passes. The same file on every ManyReply dashboard.
+ * A page adds what is true for it only through cfg: { intro, auto: [[title, text]], you: [[title, text]], say: { 'menu name': text }, goal }. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MRGuide = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  // keyed by the name in the menu, so only the sections a dashboard has are explained, in its own order
+  var TEXT = {
+    'dashboard': 'The strip at the top. The bell counts messages and comments you have not read; click it to go to them. Next to it: light or dark theme, your followers and reach, and when the numbers were last updated. Press Update now for fresh ones.',
+    'goal': 'Type how many followers you want and the date to reach them by. The bar shows how far along you are, how many new followers a week you need and how many you are gaining. If the date passes first, a pop-up helps you set a new goal.',
+    'analytics': 'The main numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. Instagram’s numbers run about two days behind.',
+    'schedule': 'What goes out next and when. If a day was missed, it says so in red here.',
+    'upcoming posts': 'Everything booked to go out, soonest first. Anything that failed is at the top with the reason.',
+    'needs you': 'Questions the system could not answer, upset customers, and people who asked for a person. Check this one every day.',
+    'inbox': 'Your direct messages. Open one to read it, type a reply and press Send. Unread means you have not opened it. Needs reply means they wrote last. The X hides a conversation until that person writes again, and Hidden brings it back. Clear all unread and Clear all needs reply empty those two lists; the messages stay under All.',
+    'saved replies': 'Write a message you send often once, then pick it from the list when you answer someone in the inbox.',
+    'comments': 'What people wrote under your posts, and which post. Click the picture or the link to open it. Your reply here is public. Mark as read takes it off the bell. The X hides a comment and Clear all hides everything in the list; Hidden brings them back. Nothing is deleted on Instagram.',
+    'growth': 'Followers over time. Click a day to see the posts around it.',
+    'what’s working': 'Your posts in groups, such as type, weekday and posting time, best first. Do more of what is at the top.',
+    'top posts': 'Your best posts by reach. “x usual” compares a post with your normal one: 2x means twice as many people saw it.',
+    'performance by type': 'Pictures, carousels and Reels side by side, so you can see which kind does best.',
+    'posting rhythm': 'Weeks grouped by how many posts went out, against the reach they brought in. It shows whether posting more helps.',
+    'posts to learn from': 'Your lowest posts. Look for what they share and do less of it.',
+    'posted': 'Everything that went out, newest first, with its numbers. Open a post for the details, or use the arrows to sort.',
+    'best time to post': 'Average reach by weekday and time of day. Green is best, red is lowest.',
+    'hashtags': 'Hashtags you used on at least two posts, best average reach first.',
+    'my apps': 'Your own apps. The system makes a post about one of them now and then. Add an app or change its line here.',
+    'current styles': 'The looks your carousels take turns using, and which one is next.',
+    'up next': 'The posts waiting in line, in order.',
+    'search topics': 'What the system searches GitHub for. The higher a topic is, the more it counts.',
+    'repositories': 'What the last search found. Click a star to make one a favorite and it goes out sooner.',
+    'word funnel': 'For each word: how many people commented it, how many got the DM, and how many clicked the link.',
+    'link clicks': 'Clicks for each link you send, added up over every word that sends it.',
+    'comment words': 'A comment word is a word people type under a post to get a link by DM. Press New word to make one: pick the word, the message, the link and the post. You can ask people to follow you first. Pause a word or switch it back on here.',
+    'words nobody used': 'Words on posts more than a week old that nobody has commented. Pause them, or ask for the word more clearly in the next post.',
+    'words from older posts': 'Words from posts made before this system that still send a link. Click a star to bring one back as a new post.',
+    'word repository': 'Every word used so far, so you never use the same one twice.',
+    'auto reply': 'Answers new DMs for you. You write every message, and nothing runs until you press Switch on.',
+    'new word': 'Makes a comment word: choose the post, the word, the DM people get and the link in it.'
+  };
+  var KNOW = [
+    ['Colours', 'In every table green is your best numbers, amber the middle and red your lowest. The small arrows sort a column.'],
+    ['When messages and comments refresh', 'When you open the page, when you come back to it after 5 minutes, and every 10 minutes while it stays open. It waits while you are typing. Press Refresh for right now. Instagram comments can take up to 10 minutes to arrive.'],
+    ['What is saved only in this browser', 'Your goal, saved replies, tags, notes, and what you hid or marked as read. On another phone or computer they start fresh.'],
+    ['Answering after 24 hours', 'Instagram lets a person answer up to 7 days after someone last wrote. The dashboard handles that for you.']
+  ];
+  var plain = function (s) { return String(s).trim().toLowerCase().replace(/'/g, '’'); };
+  /** The sections to explain: [[name, text]], in menu order. */
+  function sections(nav, say) {
+    return nav.map(function (n) { return [n, (say || {})[plain(n)] || TEXT[plain(n)]]; }).filter(function (r) { return r[1]; });
+  }
+
+  function dialog(el, title, small) {
+    var id = 'dlg' + Math.random().toString(36).slice(2), dlg = el('dialog', { class: 'helpdlg' + (small ? ' small' : ''), 'aria-labelledby': id });
+    dlg.append(el('div', { class: 'helphead' }, el('h2', { id: id }, title), el('button', { class: 'dashbtn', type: 'button', onclick: function () { dlg.close(); } }, 'Close')));
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); // a click on the dimmed area closes it
+    return dlg;
+  }
+  /** nav: the names in the menu. end: anything to show last. */
+  function howto(el, cfg, nav, end) {
+    var dlg = dialog(el, 'How it works');
+    var part = function (title, rows) { return rows && rows.length ? el('section', null, el('h3', null, title), el('dl', null, rows.map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; }))) : null; };
+    dlg.append(el('p', { class: 'helpintro' }, cfg.intro || ''));
+    [part('What runs by itself', cfg.auto), part('What you do', cfg.you), part('Every section, from top to bottom', sections(nav, cfg.say)), part('Good to know', KNOW.concat(cfg.know || []))].forEach(function (p) { if (p) dlg.append(p); });
+    if (end) dlg.append(end);
+    return dlg;
+  }
+
+  /** The date went by, the goal was not reached, and you have not been asked about this one yet. */
+  function missed(goal, gp) { return !!(goal && gp && !gp.done && gp.weeksLeft === 0 && !goal.asked); }
+  /** What this pace gives in about three months: a number you can reach, never under where you are now. */
+  function suggest(cur, pace) { return Math.ceil((cur + Math.max(pace || 0, cur * 0.002, 1) * 13) / 10) * 10; }
+  var showing = false;
+  /** o: { el, goal, gp (goalProgress), toast, save(goal) }. Asks once per goal. */
+  function askAgain(o) {
+    if (showing || !missed(o.goal, o.gp)) return;
+    showing = true;
+    var el = o.el, n = function (v) { return Math.round(v).toLocaleString('en-US'); }, next = suggest(o.gp.cur, o.gp.pace), set = false;
+    var day = new Date(Date.now() + 91 * 864e5), iso = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+    var target = el('input', { type: 'number', min: 1, inputmode: 'numeric', value: next }), by = el('input', { type: 'date', value: iso });
+    var dlg = dialog(el, 'You did not reach your goal', true);
+    dlg.append(el('p', { class: 'helpintro' }, 'You wanted ' + n(o.goal.target) + ' followers by ' + new Date(o.goal.by + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. You are at ' + n(o.gp.cur) + '.'),
+      el('p', { class: 'helpintro' }, 'Do you want to set another goal? ' + (o.gp.pace > 0 ? 'At your pace, about ' + n(next) + ' in three months is realistic.' : 'Here is a small step to start with.')),
+      el('form', { class: 'goalform', onsubmit: function (e) {
+        e.preventDefault();
+        var t = Math.round(Number(target.value));
+        if (!(t > 0) || !by.value) return o.toast('Add a number of followers and a date.');
+        set = true; o.save({ target: t, by: by.value }); dlg.close(); o.toast('New goal set.');
+      } }, el('label', null, 'Follower target', target), el('label', null, 'Target date', by), el('button', { class: 'dashbtn primary', type: 'submit' }, 'Set new goal'),
+        el('button', { class: 'dashbtn', type: 'button', onclick: function () { dlg.close(); } }, 'Not now')));
+    dlg.addEventListener('close', function () { showing = false; dlg.remove(); if (!set) o.save(Object.assign({}, o.goal, { asked: 1 })); });
+    (document.querySelector('.app') || document.body).append(dlg); dlg.showModal();
+  }
+  return { sections: sections, howto: howto, missed: missed, suggest: suggest, askAgain: askAgain, TEXT: TEXT };
+});
