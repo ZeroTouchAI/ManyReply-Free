@@ -35,7 +35,8 @@
 :root .rch.mid{background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn)}
 :root .rch.worst{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 :root .clk.hot{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
-:root .facts .fact{padding:12px 14px;gap:10px}
+:root .facts .fact{padding:12px 10px;gap:8px;flex-grow:1} /* all seven on one line from 1440px; if they wrap, the line fills up */
+:root a.fact{text-decoration:none;color:inherit}:root a.fact:hover{color:var(--accent)}
 :root .facts .fact.bell{gap:18px}
 :root .periods>input{width:1px;height:1px}
 :root .savedform{margin-top:12px}

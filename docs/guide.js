@@ -7,7 +7,7 @@
   'use strict';
   // keyed by the name in the menu, so only the sections a dashboard has are explained, in its own order
   var TEXT = {
-    'dashboard': 'The strip at the top. The bell counts messages and comments you have not read; click it to go to them. Next to it: light or dark theme, your followers and reach, and when the numbers were last updated. Press Update now for fresh ones.',
+    'dashboard': 'The strip at the top. The bell counts messages and comments you have not read; click it to go to them. Next to it: your followers and reach, your public pages, when the numbers were last updated (press Update now for fresh ones), and light or dark theme.',
     'goal': 'Type how many followers you want and the date to reach them by. The bar shows how far along you are, how many new followers a week you need and how many you are gaining. The four boxes are a forecast: the day you reach the goal at your pace, how many followers you will have on your date, your last 7 days, and whether you are getting better or slowing down. If the date passes first, a pop-up helps you set a new goal.',
     'analytics': 'The main numbers for the period you pick, from 24 hours to 1 year. The arrow and percentage compare it with the period before. Instagram’s numbers run about two days behind.',
     'schedule': 'What goes out next and when. If a day was missed, it says so in red here.',

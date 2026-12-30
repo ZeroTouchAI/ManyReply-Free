@@ -2323,7 +2323,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 .promo svg{width:40px;height:40px;color:#fff;background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);border-radius:11px;padding:7px}
 .main{padding:18px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));min-width:0}
 .topbar{display:flex;justify-content:flex-end;margin-bottom:18px}
-button.fact.theme{background:none;border:0;border-radius:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+button.fact.theme{background:none;border-top:0;border-right:0;border-bottom:0;border-radius:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 button.fact.theme:hover{color:var(--accent)}
 .facts{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 .fact{display:flex;align-items:center;gap:12px;padding:12px 18px;border-left:1px solid var(--line);min-width:0}
@@ -2556,7 +2556,7 @@ LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="l
         '<rect x="7" y="7" width="34" height="32" rx="11" fill="#0B1229" stroke="url(#lg)" stroke-width="4"/>'
         '<rect x="17" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/><rect x="27" y="17" width="4" height="7" rx="2" fill="#7DD3FC"/>'
         '<path d="M18 29c3.5 2.6 8.5 2.6 12 0" stroke="#7DD3FC" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>')
-VERSION = "2.14.0"  # shown on the dashboard and the tools page; bump it when either page changes
+VERSION = "2.14.1"  # shown on the dashboard and the tools page; bump it when either page changes
 FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
            + urllib.parse.quote(LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)) + '">')
 PROJECT_URL = "https://github.com/ZeroTouchAI/ManyReply-Free"  # where the free, open-source project lives; credits link here
@@ -3263,8 +3263,7 @@ def dashboard():
         ("perf", "bars", "Performance by Type"), ("top-posts", "star", "Top Posts"), ("posts", "file", "Posted"), ("apps", "repo", "My Apps"),
         ("working", "star", "What's Working"), ("styles", "image", "Current Styles"), ("upnext", "list", "Up Next"), ("topics-card", "search", "Search Topics"),
         ("repos", "repo", "Repositories"), ("comment-words", "chat", "Comment Words"), ("unused", "chat", "Words Nobody Used"), *([("older", "link", "Words from Older Posts")] if legacy_rows else []), ("words", "file", "Word Repository")))
-    tools_fact = (f'<a class="fact" href="{e(cfg["tools_url"])}">{icon("link")}<div><b>Tools</b><span>Public page</span></div></a>'
-                  if cfg.get("tools_url") else "")
+    tools_fact = f'<a class="fact" href="/tools">{icon("link")}<div><b>Tools</b><span>Public page</span></div></a>'  # site/index.html, through vercel.json
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ManyReply Dashboard</title>{FAVICON}
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -3277,11 +3276,11 @@ def dashboard():
 <div class="main" id="top">
 <div class="topbar"><div class="facts">
 <a class="fact bell{" has" if unread else ""}" id="bell" href="#inbox" data-handle="{e(cfg['handle'])}" title="Messages and comments you have not read"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i{"" if unread else " hidden"}>{unread}</i></span><div><b>Unread</b><span>{f"{unread} message{'s' if unread > 1 else ''}" if unread else "All read"}</span></div></a>
-<button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button>
 <div class="fact"><svg class="i ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg><div><b><a class="acct" href="https://www.instagram.com/{e(cfg['handle'])}/" target="_blank" rel="noopener">@{e(cfg['handle'])}</a></b><span>{num(followers_now)} followers{f' · <em class="{"up" if week > 0 else "down" if week < 0 else "flat"}">{week:+,}</em> (7d)' if week is not None else ""}</span></div></div>
 {reach_fact}
+{tools_fact}
 <button type="button" class="fact theme" id="refresh" title="Pull the latest numbers now (free, about 2 minutes)">{icon("clock")}<div><b>Last updated</b><span id="refresh-note">{local_now():%b %d, %I:%M %p} ET · Update now</span></div></button>
-{tools_fact}</div></div>
+<button type="button" class="fact theme" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><div><b>Theme</b><span id="theme-name">Auto</span></div></button></div></div>
 <div class="grid">
 <section class="card" id="goal"></section>
 <section class="card" id="analytics">{head("bars", "Analytics", "Each period against the one before it")}

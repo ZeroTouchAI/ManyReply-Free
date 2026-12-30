@@ -106,12 +106,12 @@
       var bell = el('button', { type: 'button', id: 'bell', class: 'fact theme bell' + (n ? ' has' : ''), title: 'Messages and comments you have not read', onclick: function () { inbox.showUnread(); } },
         el('span', { class: 'ring' }, ico('bell'), n ? el('i', null, String(n)) : null),
         el('div', null, el('b', null, 'Unread'), el('span', null, n == null ? (inbox && inbox.failed() ? 'Inbox not available' : 'Checking…') : inbox.bellText())));
-      return el('div', { class: 'facts' }, bell, themeBtn,
+      return el('div', { class: 'facts' }, bell,
         el('div', { class: 'fact' }, svgNode(IG), el('div', null, el('b', null, igName(el, acct.username)),
           el('span', null, last == null ? 'followers loading…' : [f0(last) + ' followers', w7 ? [' · ', em(w7.change), ' (7d)'] : null]))),
         el('div', { class: 'fact' }, ico('trend'), el('div', null, el('b', null, (r && r.cur != null ? f0(r.cur) : '–') + ' reached'),
           el('span', null, ['last 7 days', rd == null ? null : [' · ', el('em', { class: rd > 0 ? 'up' : rd < 0 ? 'down' : 'flat' }, (rd > 0 ? '▲ ' : rd < 0 ? '▼ ' : '= ') + f0(Math.abs(rd))), ' vs week before']]))),
-        upd);
+        upd, themeBtn);
     }
     var inbox = null; // set further down; the bell counts what is unread in it
     var stripe = el('div', { class: 'topbar' }, facts());
